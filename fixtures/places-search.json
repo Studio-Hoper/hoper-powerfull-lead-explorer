@@ -1,0 +1,29 @@
+[
+  {
+    "id": "fixture-high",
+    "displayName": { "text": "Motor Parts Malang" },
+    "formattedAddress": "Jl. Contoh No. 1, Kota Malang",
+    "location": { "latitude": -7.98, "longitude": 112.63 },
+    "primaryType": "store",
+    "types": ["store", "point_of_interest"],
+    "businessStatus": "OPERATIONAL"
+  },
+  {
+    "id": "fixture-landline",
+    "displayName": { "text": "Bengkel Motor Contoh" },
+    "formattedAddress": "Jl. Contoh No. 2, Kota Malang",
+    "location": { "latitude": -7.99, "longitude": 112.64 },
+    "primaryType": "store",
+    "types": ["store", "point_of_interest"],
+    "businessStatus": "OPERATIONAL"
+  },
+  {
+    "id": "fixture-closed",
+    "displayName": { "text": "Sparepart Motor Lama" },
+    "formattedAddress": "Jl. Contoh No. 3, Kota Malang",
+    "location": { "latitude": -8.0, "longitude": 112.65 },
+    "primaryType": "store",
+    "types": ["store", "point_of_interest"],
+    "businessStatus": "CLOSED_PERMANENTLY"
+  }
+]

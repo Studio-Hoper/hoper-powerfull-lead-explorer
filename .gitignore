@@ -1,0 +1,7 @@
+.env
+node_modules/
+data/
+output/
+output-dry/
+.DS_Store
+*.log

@@ -1,0 +1,100 @@
+{
+  "niche": "frozen_food_surabaya",
+  "country": "ID",
+  "language": "id",
+  "currency": "IDR",
+  "regions": [
+    {
+      "name": "Kota Surabaya",
+      "rectangle": {
+        "low": { "latitude": -7.35, "longitude": 112.62 },
+        "high": { "latitude": -7.18, "longitude": 112.82 }
+      }
+    }
+  ],
+  "keywords": [
+    "toko frozen food",
+    "distributor frozen food",
+    "grosir frozen food",
+    "toko ayam frozen",
+    "toko nugget",
+    "toko bakso",
+    "toko dimsum",
+    "toko seafood",
+    "toko daging",
+    "gudang frozen food"
+  ],
+  "includedType": "",
+  "search": {
+    "pageSize": 20,
+    "maxPagesPerQuery": 3,
+    "requestDelayMs": 120,
+    "detailsDelayMs": 80
+  },
+  "scoring": {
+    "priorityA": 75,
+    "priorityB": 55
+  },
+  "nicheKeywords": [
+    "frozen",
+    "beku",
+    "ayam",
+    "daging",
+    "seafood",
+    "ikan",
+    "nugget",
+    "bakso",
+    "dimsum",
+    "sosis",
+    "kentang",
+    "sayur",
+    "sembako",
+    "grosir",
+    "distributor",
+    "bahan kue",
+    "kue"
+  ],
+  "marketplaceHosts": [
+    "shopee.co.id",
+    "tokopedia.com",
+    "tiktok.com",
+    "lazada.co.id",
+    "blibli.com",
+    "bukalapak.com"
+  ],
+  "osm": {
+    "tags": [
+      { "key": "shop", "value": "frozen_food" },
+      { "key": "shop", "value": "butcher" },
+      { "key": "craft", "value": "butcher" },
+      {
+        "key": "shop",
+        "value": "seafood",
+        "nameRegex": "frozen|seafood|ikan|kepiting|udang|rajungan|daging|laut"
+      },
+      {
+        "key": "shop",
+        "value": "grocery|supermarket|convenience|general|wholesale",
+        "nameRegex": "frozen|beku|ayam|daging|ikan|seafood|nugget|bakso|dimsum|sosis|kentang|sayur|sembako|bahan kue|grosir|distributor"
+      },
+      {
+        "key": "shop",
+        "value": "bakery|pastry|confectionery",
+        "nameRegex": "frozen|nugget|bakso|dimsum|sosis|bahan kue"
+      },
+      {
+        "key": "office",
+        "value": "company|logistics",
+        "nameRegex": "frozen|beku|ayam|daging|ikan|seafood|nugget|bakso|dimsum|sosis|distributor frozen|gudang frozen"
+      },
+      {
+        "key": "craft",
+        "value": "food|bakery|confectionery",
+        "nameRegex": "frozen|beku|ayam|daging|ikan|seafood|nugget|bakso|dimsum|sosis|kentang|sayur|sembako|bahan kue"
+      }
+    ],
+    "nameRegex": "frozen|beku|nugget|dimsum|dim sum|bakso|sosis|ayam potong|ayam beku|daging sapi|ikan beku|seafood|bahan kue",
+    "nameRequireTagAny": ["shop", "office", "craft", "industrial"],
+    "excludeNameRegex": "ikan hias|gudang garam|pengasapan|dinas|pemerintah|universitas|sekolah|kampus|rumah sakit"
+  }
+}

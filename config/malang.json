@@ -1,0 +1,83 @@
+{
+  "niche": "onderdil_dan_bengkel_motor",
+  "country": "ID",
+  "language": "id",
+  "currency": "IDR",
+  "regions": [
+    {
+      "name": "Kota Malang",
+      "rectangle": {
+        "low": { "latitude": -8.05, "longitude": 112.56 },
+        "high": { "latitude": -7.9, "longitude": 112.7 }
+      }
+    },
+    {
+      "name": "Kabupaten Malang",
+      "rectangle": {
+        "low": { "latitude": -8.45, "longitude": 112.25 },
+        "high": { "latitude": -7.75, "longitude": 112.95 }
+      }
+    },
+    {
+      "name": "Kota Batu",
+      "rectangle": {
+        "low": { "latitude": -7.95, "longitude": 112.45 },
+        "high": { "latitude": -7.75, "longitude": 112.6 }
+      }
+    }
+  ],
+  "keywords": [
+    "toko onderdil motor",
+    "toko sparepart motor",
+    "sparepart motor",
+    "variasi motor",
+    "aksesoris motor",
+    "bengkel motor",
+    "grosir sparepart motor",
+    "distributor sparepart motor",
+    "toko part motor",
+    "service motor"
+  ],
+  "includedType": "",
+  "search": {
+    "pageSize": 20,
+    "maxPagesPerQuery": 3,
+    "requestDelayMs": 120,
+    "detailsDelayMs": 80
+  },
+  "scoring": {
+    "priorityA": 75,
+    "priorityB": 55
+  },
+  "nicheKeywords": [
+    "motor",
+    "onderdil",
+    "sparepart",
+    "spare part",
+    "bengkel",
+    "variasi",
+    "aksesoris",
+    "part"
+  ],
+  "marketplaceHosts": [
+    "shopee.co.id",
+    "tokopedia.com",
+    "tiktok.com",
+    "lazada.co.id",
+    "blibli.com",
+    "bukalapak.com"
+  ],
+  "osm": {
+    "tags": [
+      {
+        "key": "shop",
+        "value": "motorcycle|motorcycle_repair|car_parts|car_repair"
+      },
+      {
+        "key": "craft",
+        "value": "motorcycle_repair"
+      }
+    ],
+    "nameRegex": "motor|onderdil|sparepart|bengkel|variasi|aksesoris"
+  }
+}

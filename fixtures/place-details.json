@@ -1,0 +1,48 @@
+{
+  "fixture-high": {
+    "id": "fixture-high",
+    "displayName": { "text": "Motor Parts Malang" },
+    "formattedAddress": "Jl. Contoh No. 1, Kota Malang",
+    "nationalPhoneNumber": "0812-3456-7890",
+    "internationalPhoneNumber": "+62 812-3456-7890",
+    "websiteUri": "https://fixture.local/",
+    "rating": 4.8,
+    "userRatingCount": 120,
+    "regularOpeningHours": {
+      "weekdayDescriptions": ["Monday: 08:00–17:00", "Tuesday: 08:00–17:00"]
+    },
+    "businessStatus": "OPERATIONAL",
+    "types": ["store", "point_of_interest"],
+    "primaryType": "store",
+    "googleMapsUri": "https://maps.google.com/?cid=fixture-high",
+    "location": { "latitude": -7.98, "longitude": 112.63 }
+  },
+  "fixture-landline": {
+    "id": "fixture-landline",
+    "displayName": { "text": "Bengkel Motor Contoh" },
+    "formattedAddress": "Jl. Contoh No. 2, Kota Malang",
+    "nationalPhoneNumber": "(0341) 123456",
+    "internationalPhoneNumber": "+62 341 123456",
+    "rating": 4.5,
+    "userRatingCount": 40,
+    "regularOpeningHours": {
+      "weekdayDescriptions": ["Monday: 08:00–17:00"]
+    },
+    "businessStatus": "OPERATIONAL",
+    "types": ["store", "point_of_interest"],
+    "primaryType": "store",
+    "googleMapsUri": "https://maps.google.com/?cid=fixture-landline",
+    "location": { "latitude": -7.99, "longitude": 112.64 }
+  },
+  "fixture-closed": {
+    "id": "fixture-closed",
+    "displayName": { "text": "Sparepart Motor Lama" },
+    "formattedAddress": "Jl. Contoh No. 3, Kota Malang",
+    "nationalPhoneNumber": "0812-0000-0000",
+    "businessStatus": "CLOSED_PERMANENTLY",
+    "types": ["store", "point_of_interest"],
+    "primaryType": "store",
+    "googleMapsUri": "https://maps.google.com/?cid=fixture-closed",
+    "location": { "latitude": -8.0, "longitude": 112.65 }
+  }
+}

@@ -1,0 +1,176 @@
+---
+name: hoper-powerfull-lead-explorer
+description: "Hoper Powerfull Lead Explorer: discover and qualify Indonesian SMBs using the formula {industri} + {daerah} + {kebutuhan}; OSM/Overpass default, Google Places API optional, and user-directed Google Maps browser research with HTML snapshots; service-need scoring for company profile, social media design, digital catalog, and ERP."
+---
+
+# Hoper Powerfull Lead Explorer
+
+Gunakan skill ini saat user ingin mencari calon klien lintas vertikal—bukan hanya toko motor. Fokus: menemukan bisnis berdasarkan formula query, mengklasifikasikan digital presence, menghitung peluang layanan, lalu menghasilkan lead internal yang siap ditinjau manusia.
+
+Skill ini **bukan** demo builder dan **bukan** auto-outreach. Outputnya lead internal untuk ditinjau manusia.
+
+Acuan produk internal (opsional): `/Users/rianmz/Documents/hoper/PRD-lead-discovery-skill.md`. Skill ini self-contained; teman tidak perlu file PRD tersebut.
+
+## Install di omp
+
+Repo publik: `https://github.com/Studio-Hoper/hoper-powerfull-lead-explorer`
+
+```bash
+git clone https://github.com/Studio-Hoper/hoper-powerfull-lead-explorer.git \
+  ~/.omp/agent/skills/hoper-powerfull-lead-explorer
+cd ~/.omp/agent/skills/hoper-powerfull-lead-explorer
+node --test tests/*.test.mjs
+```
+
+Alternatif lokasi skill user: `~/.agents/skills/hoper-powerfull-lead-explorer`. Mulai sesi omp baru setelah clone agar skill terdeteksi otomatis.
+
+## Panggilan dari chat omp
+
+Cukup tulis nama skill dan tiga parameter formula:
+
+```text
+hoper-powerfull-lead-explorer industry:"industri tekstil" region:"Kota & Kabupaten Tasikmalaya" needs:"company profile/desain/katalog/erp"
+```
+
+Arti parameter:
+- `industry:` → `--industry`
+- `region:` → `--region`
+- `needs:` → `--needs`, dipisah `/`, koma, atau titik koma; alias yang dikenali:
+  `company profile`, `desain`/`desain media sosial`, `katalog`/`katalog digital (web/pdf)`, `erp`.
+
+CLI langsung juga menerima bentuk ringkas yang sama:
+
+```bash
+node scripts/run.mjs \
+  industry:"industri tekstil" \
+  region:"Kota & Kabupaten Tasikmalaya" \
+  needs:"company profile/desain/katalog/erp"
+```
+
+Default: `--min-reviews 10`, `--min-leads 50`, filter area, dedupe persisten. Untuk memakai Google Maps browser, tambahkan `--input output/.../google-maps-leads.jsonl` setelah import (lihat bagian Sumber data).
+
+## Formula query
+
+```text
+{industri} + {daerah} + {kebutuhan}
+```
+
+- **{industri}** → `keywords` untuk discovery + `nicheKeywords` untuk industry fit + tag/nama OSM. Preset `tekstil` tersedia; industri lain memakai fallback kata kunci.
+- **{daerah}** → nama area + bounding box (OSM/Places) atau label area untuk input Google Maps.
+- **{kebutuhan}** → `serviceTargets` yang mengubah rubrik scoring dan rekomendasi layanan:
+  - `company_profile` — company profile / profil perusahaan (web/PDF)
+  - `social_media_design` — perombakan/pembuatan desain media sosial
+  - `catalog_digital` — katalog digital (web/PDF)
+  - `erp` — ERP / sistem operasional
+
+Contoh kebutuhan yang diterima: `"company profile, desain media sosial, katalog digital (web/pdf)"`.
+
+## Command utama
+
+Mode formula (tanpa menulis config manual):
+
+```bash
+node scripts/run.mjs \
+  --industry "industri tekstil" \
+  --region "Kota & Kabupaten Tasikmalaya" \
+  --needs "company profile, desain media sosial, katalog digital (web/pdf)" \
+  --out output/tasikmalaya-tekstil
+```
+
+Default mode formula:
+- `--min-reviews 10` — hanya lead dengan minimal 10 review; review `<10` atau `unknown` dibuang. Pakai `--min-reviews 0` untuk menonaktifkan (mis. OSM yang tidak memberi jumlah review).
+- `--min-leads 50` — target minimal 50 lead unique dengan kontak; runner memberi peringatan, exit code `2`, dan `summary.md` menandai target belum terpenuhi bila kurang. Jangan mengarang lead untuk menutup kekurangan; perluas query/area atau ambil detail lebih banyak.
+- Filter area target otomatis membuang lead yang alamat/city-nya di luar daerah.
+- **Unique + dedupe persisten**: lead didedupe berdasarkan `place_id` Google, lalu kombinasi nama+telepon ternormalisasi; di output dir yang sama, rerun meng-update lead lama dan menambah yang baru tanpa duplikasi baris. Pakai `--no-merge` jika ingin output sekali jalan saja.
+
+Untuk memakai hasil riset browser Google Maps sebagai input:
+
+```bash
+node scripts/import-gmaps.mjs \
+  --in output/tasikmalaya-tekstil/maps-place-details.json \
+  --out output/tasikmalaya-tekstil/google-maps-leads.jsonl \
+  --region "Kota & Kabupaten Tasikmalaya"
+
+node scripts/run.mjs \
+  --industry "industri tekstil" \
+  --region "Kota & Kabupaten Tasikmalaya" \
+  --needs "company profile, desain media sosial, katalog digital (web/pdf)" \
+  --input output/tasikmalaya-tekstil/google-maps-leads.jsonl \
+  --out output/tasikmalaya-tekstil
+```
+
+Mode config lama tetap didukung:
+
+```bash
+node scripts/run.mjs --config config/malang.json --out output
+node scripts/run.mjs --config config/malang.json --fixtures --out output-dry
+```
+
+Tahapan terpisah tetap tersedia (`discover.mjs`, `enrich.mjs`, `score.mjs`, `export.mjs`). Jika memakai `--industry/--region/--needs`, gunakan `run.mjs` agar config formula dibuat otomatis.
+
+## Sumber data
+
+- **OpenStreetMap/Overpass** — default otomatis, gratis, legal.
+- **Google Places API (New)** — opsional (`--source places`, butuh `GOOGLE_MAPS_API_KEY`).
+- **Browser Google Maps** — untuk riset user-directed: cari `{industri} {daerah}` di browser, simpan snapshot HTML publik halaman hasil dan detail tempat ke `html/search` dan `html/places`, ekstrak field penting ke `maps-place-details.json`, lalu import dengan `import-gmaps.mjs`. Jangan membuat scraper HTML massal, jangan bypass login/CAPTCHA, dan patuhi ToS.
+
+Jangan memakai AMAP untuk pasar Indonesia. Jangan commit API key ke repo/output/chat.
+
+## Kontrak output
+
+- Lead di area dan niche yang diminta, dengan `place_id`, telepon ternormalisasi, `wa_link` kandidat (bukan verifikasi WhatsApp).
+- Setiap skor punya evidence; data tidak diketahui ditulis `unknown`, bukan dikarang.
+- Mode `digital_services` memberi `service_scores`, `recommended_services`, `primary_service` per lead.
+- Format: `leads.csv`, `leads.jsonl`, `dossier.md`, `summary.md`, `profile.json` (mode formula), plus `raw.jsonl`, `enriched.jsonl`, `scored.jsonl`.
+- Mode formula juga menulis `rejected-min-reviews.jsonl` dan `rejected-out-of-area.jsonl` agar exclusion bisa diaudit.
+- Target minimal 50 lead unique per run tercantum di `summary.md` (`Target minimal lead ... target terpenuhi`).
+
+## Prasyarat
+
+- Node.js 22+.
+- OSM default tidak butuh API key.
+- `GOOGLE_MAPS_API_KEY` hanya jika memilih `--source places`.
+- Mode formula + OSM membutuhkan bounding box; gunakan `--bbox "south,west,north,east"` jika geocode Nominatim gagal.
+
+## Pipeline
+
+1. **Profile** — `{industri}` + `{daerah}` + `{kebutuhan}` menjadi config (keywords, region, serviceTargets, scoring).
+2. **Discover** — OSM/Overpass, Places API, atau `--input` JSONL hasil browser/import.
+3. **Enrich** — fetch halaman publik website (homepage, produk, tentang, kontak, grosir). Deteksi platform, cart, marketplace, social profiles, halaman about/contact/catalog, dan ERP/platform signal. URL sosial-saja (Instagram/wa.me/linktr.ee) tidak dianggap company website.
+4. **Score** — mode ERP lama (100 poin) atau mode `digital_services` bila kebutuhan digital dipilih:
+   - Industry fit 30
+   - Business presence 15 (factory/wholesaler/retail signal, alamat, jam buka, review count)
+   - Contactability 15 (mobile 15, telepon rumah 7)
+   - Need gap 40 (rata-rata skor gap tiap kebutuhan)
+   - Priority: A >= 90, B >= 80, C < 80, X = tutup/disqualifier.
+   - Gap digital dinilai sebagai **sinyal peluang** (“tidak tercantum di sumber; verifikasi manual”), bukan klaim fakta.
+5. **Filter & Dedupe** — buang lead di luar area, buang review `< min-reviews` (default 10), dedupe by `place_id`/nama+telepon, gabungkan dengan lead lama di output dir yang sama, lalu cek target `min-leads` (default 50).
+6. **Export** — CSV + JSONL + Markdown dossier/summary siap review manusia.
+
+Untuk Google Maps browser: satu “search run” harus mengumpulkan **minimal 50 lead unique qualified** (review >= 10, punya kontak, dalam area), dengan variasi keyword bila hasil awal kurang. Simpan snapshot HTML publik dan detail; importer + dedupe memastikan rerun tidak menggandakan lead.
+
+## Aturan wajib
+
+1. Gunakan Places API resmi untuk discovery otomatis; browser Google Maps hanya riset user-directed dengan snapshot HTML publik, bukan bulk scraper.
+2. Jangan simpan seluruh konten Places sebagai database permanen; simpan `place_id` dan field yang dibutuhkan.
+3. Jangan auto-kirim WhatsApp/email.
+4. Hormati robots/ToS website; hanya halaman publik.
+5. Jangan masukkan API key ke repo, output, atau chat.
+6. Jangan klaim WhatsApp terverifikasi hanya dari nomor telepon.
+7. Jangan klaim ERP gap atau tidak adanya website sebagai fakta tanpa verifikasi; tandai sinyal/opportunity.
+8. Jangan memakai rating atau jumlah review sebagai proxy omzet.
+9. Lead dengan status tutup atau di luar area harus ditolak.
+10. Verifikasi minimal 10 lead teratas secara manual sebelum outreach.
+
+## Verifikasi
+
+```bash
+node --test tests/*.test.mjs
+node scripts/run.mjs --config config/malang.json --fixtures --out /tmp/hoper-lead-explorer-dry
+```
+
+Periksa `summary.md`, `leads.csv`, dan `dossier.md`. Fixture tidak membuktikan kualitas data Google; itu hanya membuktikan pipeline.
+
+## Niche awal (legacy)
+
+`config/malang.json`: onderdil/aksesoris/bengkel motor Malang Raya, fokus ERP readiness. Untuk niche baru, gunakan mode formula atau buat config baru; baca `references/icp.md` dan `references/scoring.md`.
