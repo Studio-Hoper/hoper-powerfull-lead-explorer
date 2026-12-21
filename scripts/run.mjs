@@ -11,6 +11,7 @@ import { scoreAll } from "./lib/score.mjs";
 import { writeOutputs } from "./lib/export.mjs";
 import { writeJson, writeJsonl, readJsonl, log, loadEnvFile } from "./lib/io.mjs";
 import { dedupeLeads, mergeUniqueLeads, filterByMinReviews, excludedByMinReviews, filterByArea, excludedByArea, filterByWebsite, excludedByWebsite } from "./lib/dedupe.mjs";
+import { normalizeMapsUrl } from "./lib/maps.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
@@ -177,9 +178,11 @@ if (args["skip-enrich"]) {
   log(`[run] loaded ${enriched.length} enriched leads from ${enrichedFile}`);
 } else {
   enriched = await enrichAll(leads, { config, fixtureDir: fixturesDir });
+  enriched = enriched.map(normalizeMapsUrl);
   writeJsonl(enrichedFile, enriched);
   log(`[run] wrote ${enriched.length} enriched leads to ${enrichedFile}`);
 }
+if (args["skip-enrich"]) enriched = enriched.map(normalizeMapsUrl);
 
 const scored = scoreAll(enriched, config);
 const minReviews = Number(config.minReviews) || 0;

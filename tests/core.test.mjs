@@ -12,6 +12,7 @@ import { parseNeeds } from "../scripts/lib/needs.mjs";
 import { buildProfileConfig, industryProfile } from "../scripts/lib/profile.mjs";
 import { parseArgs } from "../scripts/lib/config.mjs";
 import { dedupeLeads, mergeUniqueLeads, filterByMinReviews, filterByArea, filterByWebsite } from "../scripts/lib/dedupe.mjs";
+import { normalizeMapsUrl, canonicalMapsUrl } from "../scripts/lib/maps.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const html = fs.readFileSync(path.join(root, "fixtures/website.html"), "utf8");
@@ -363,4 +364,21 @@ test("profile defaults to excluding own websites and exposes includeOwnWebsite o
   });
   assert.equal(withSite.includeOwnWebsite, true);
   assert.equal(withSite.profile.include_own_website, true);
+});
+
+test("normalizes Google Maps URLs to canonical name+address search and preserves original", () => {
+  const lead = {
+    name: "YD TEXTILE",
+    address: "Jl. Tentara Pelajar No.36, Kota Tasikmalaya",
+    city: "Kota Tasikmalaya",
+    maps_url: "https://www.google.com/maps/place/YD+TEXTILE/data=!4m7!3m6!1sabc!8m2!3d-7.32!4d108.22?entry=ttu"
+  };
+  const normalized = normalizeMapsUrl(lead);
+  assert.equal(
+    normalized.maps_url,
+    "https://www.google.com/maps/search/?api=1&query=YD%20TEXTILE%2C%20Jl.%20Tentara%20Pelajar%20No.36%2C%20Kota%20Tasikmalaya"
+  );
+  assert.equal(normalized.maps_url_kind, "search-by-name-address");
+  assert.equal(normalized.maps_url_original, lead.maps_url);
+  assert.equal(canonicalMapsUrl({ name: "Toko A", city: "Kota Malang" }), "https://www.google.com/maps/search/?api=1&query=Toko%20A%2C%20Kota%20Malang");
 });

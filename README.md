@@ -34,7 +34,7 @@ Formula mode defaults:
 - `rejected-min-reviews.jsonl`, `rejected-out-of-area.jsonl`, and `rejected-own-website.jsonl` keep exclusions auditable
 - **gated flow**: follow `references/gates.md` (industry/needs → area → criteria → plan approval); run with `--dry-run` first to write `plan.md`/`plan.json` without network/paid API calls, show it, get user approval, then run without `--dry-run`
 - **merged references**: `references/analisis-*.md`, `anti-halusinasi.md`, `anti-redundansi.md`, `google-map-scrap-plan.md`, `gates.md` (adapted from `scrap-google-maps`)
-- **OSM default**: `maps_url` uses Google Maps search by `name + address + city` instead of raw OSM lat/lon (OSM coordinates can be approximate/outdated); `osm_url` still points to the original OSM object
+- **OSM default**: `maps_url` is a canonical Google Maps search URL by `name + address + city` (no raw OSM coordinates, no `/data=` payload); `osm_url` still points to the original OSM object; `maps_url_original` preserves the raw source URL in JSONL/audit
 
 Input mode for browser-collected Google Maps research (save public HTML snapshots, extract `maps-place-details.json`, import, then score/enrich/export):
 

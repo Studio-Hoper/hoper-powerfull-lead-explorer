@@ -137,6 +137,7 @@ Jangan memakai AMAP untuk pasar Indonesia. Jangan commit API key ke repo/output/
 ## Kontrak output
 
 - Lead di area dan niche yang diminta, dengan `place_id`, telepon ternormalisasi, `wa_link` kandidat (bukan verifikasi WhatsApp).
+- `maps_url` selalu URL bersih `https://www.google.com/maps/search/?api=1&query=<nama + alamat + kota>`; URL asli sumber disimpan di `maps_url_original` (JSONL) untuk audit, `maps_url_kind: "search-by-name-address"`.
 - Setiap skor punya evidence; data tidak diketahui ditulis `unknown`, bukan dikarang.
 - Mode `digital_services` memberi `service_scores`, `recommended_services`, `primary_service` per lead.
 - Format: `leads.csv`, `leads.jsonl`, `dossier.md`, `summary.md`, `profile.json` (mode formula), plus `raw.jsonl`, `enriched.jsonl`, `scored.jsonl`.
