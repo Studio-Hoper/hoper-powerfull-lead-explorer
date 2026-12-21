@@ -10,7 +10,7 @@ import { enrichAll } from "./lib/enrich.mjs";
 import { scoreAll } from "./lib/score.mjs";
 import { writeOutputs } from "./lib/export.mjs";
 import { writeJson, writeJsonl, readJsonl, log, loadEnvFile } from "./lib/io.mjs";
-import { dedupeLeads, mergeUniqueLeads, filterByMinReviews, excludedByMinReviews, filterByArea, excludedByArea } from "./lib/dedupe.mjs";
+import { dedupeLeads, mergeUniqueLeads, filterByMinReviews, excludedByMinReviews, filterByArea, excludedByArea, filterByWebsite, excludedByWebsite } from "./lib/dedupe.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
@@ -32,7 +32,7 @@ if (profileMode) {
   const needs = args.needs || args.need;
   if (!needs) throw new Error('Parameter --needs wajib diisi. Contoh: --needs "company profile, desain media sosial, katalog digital (web/pdf)"');
   const needsString = Array.isArray(needs) ? needs.join(",") : String(needs);
-  const offlineRegion = Boolean(args.input || args["skip-discover"] || args.fixtures);
+  const offlineRegion = Boolean(args.input || args["skip-discover"] || args.fixtures || args["dry-run"]);
   const region = offlineRegion
     ? { name: String(args.region), rectangle: null }
     : await resolveRegion(String(args.region), { bbox: args.bbox || null });
@@ -41,6 +41,7 @@ if (profileMode) {
     : args.source || (args.fixtures ? "fixtures" : "osm");
   const minReviews = args["min-reviews"] == null || args["min-reviews"] === true ? 10 : num(args["min-reviews"], 10);
   const minLeads = args["min-leads"] == null || args["min-leads"] === true ? 50 : num(args["min-leads"], 50);
+  const includeOwnWebsite = args["dengan-website"] === true || args["dengan-website"] === "true" || args["dengan-website"] === "1";
   config = normalizeConfig(buildProfileConfig({
     industry: String(args.industry),
     regionName: String(args.region),
@@ -49,6 +50,7 @@ if (profileMode) {
     source: sourceLabel,
     minReviews,
     minLeads,
+    includeOwnWebsite,
   }));
 } else {
   const configFile = path.resolve(args.config || path.join(root, "config/malang.json"));
@@ -67,6 +69,83 @@ const apiKey = process.env.GOOGLE_MAPS_API_KEY;
 const rawFile = path.join(outDir, "raw.jsonl");
 const enrichedFile = path.join(outDir, "enriched.jsonl");
 const scoredFile = path.join(outDir, "scored.jsonl");
+
+const dryRun = args["dry-run"] === true || args["dry-run"] === "true";
+if (dryRun) {
+  const source = args.input ? "input" : args.source || (fixturesDir ? "fixtures" : "osm");
+  const queries = config.regions.length * config.keywords.length;
+  const pagesPerQuery = Math.min(3, Math.max(1, Number(config.search?.maxPagesPerQuery) || 3));
+  let estimate;
+  if (source === "osm") {
+    estimate = {
+      provider: "OpenStreetMap/Overpass",
+      billable: false,
+      overpass_queries: config.regions.length,
+      note: "1 query Overpass per region; gratis, tanpa API key.",
+    };
+  } else if (source === "places") {
+    estimate = {
+      provider: "Google Places API (New)",
+      billable: true,
+      keywords: config.keywords.length,
+      regions: config.regions.length,
+      queries,
+      max_requests: queries * pagesPerQuery,
+      note: "Text Search Enterprise; maksimal halaman per keyword mengikuti --halaman/limit; cek kuota gratis sebelum run.",
+    };
+  } else if (source === "fixtures") {
+    estimate = { provider: "fixtures", billable: false, note: "Dry-run network-free memakai fixture." };
+  } else {
+    let inputCount = null;
+    if (args.input && fs.existsSync(path.resolve(String(args.input)))) {
+      inputCount = readInputLeads(path.resolve(String(args.input))).length;
+    }
+    estimate = { provider: "input JSONL", billable: false, input_leads: inputCount, note: "Tidak ada request jaringan saat membaca input." };
+  }
+  const includeOwnWebsite = config.includeOwnWebsite !== false;
+  const plan = {
+    dry_run: true,
+    formula: config.profile?.formula || null,
+    industry: config.profile?.industry || config.niche || null,
+    region: config.profile?.region || config.profile?.area_name || config.regions[0]?.name || null,
+    needs: (config.profile?.needs || []).map((need) => need.key || need),
+    source,
+    min_reviews: Number(config.minReviews) || 0,
+    min_leads: Number(config.minLeads) || 0,
+    filter: {
+      exclude_own_website: !includeOwnWebsite,
+      include_social_only: true,
+      area_filter: true,
+      dedupe: "unique place_id / normalized name+phone; persistent merge in same out dir",
+    },
+    estimated: estimate,
+    output_dir: outDir,
+    note: "GATE 4: tampilkan plan ini ke user dan minta persetujuan sebelum menjalankan tanpa --dry-run.",
+  };
+  writeJson(path.join(outDir, "plan.json"), plan);
+  const lines = [
+    "# Plan Lead Explorer",
+    "",
+    `- Formula: ${plan.formula || "-"}`,
+    `- Industri: ${plan.industry || "-"}`,
+    `- Daerah: ${plan.region || "-"}`,
+    `- Kebutuhan: ${(config.profile?.needs || []).map((need) => need.label).join(", ") || "-"}`,
+    `- Sumber: ${source} (${estimate.provider})`,
+    `- Minimum review: ${plan.min_reviews}`,
+    `- Target minimal lead unique: ${plan.min_leads}`,
+    `- Filter website: ${includeOwnWebsite ? "termasuk bisnis yang sudah punya website sendiri" : "hanya bisnis tanpa website sendiri (social/contact link tetap masuk)"}`,
+    `- Estimasi: ${estimate.billable ? "BERBAYAR" : "gratis/tanpa biaya"} — ${JSON.stringify(estimate)}`,
+    `- Output: ${outDir}`,
+    "",
+    "Gate 4: minta persetujuan user sebelum menjalankan tanpa `--dry-run`.",
+    "",
+  ];
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(path.join(outDir, "plan.md"), lines.join("\n"));
+  log(lines.join("\n"));
+  log(`[run] DRY-RUN selesai; plan ditulis ke ${path.join(outDir, "plan.md")} dan plan.json`);
+  process.exit(0);
+}
 
 let leads;
 if (args.input) {
@@ -111,8 +190,15 @@ if (rejectedOutOfArea.length) {
   writeJsonl(path.join(outDir, "rejected-out-of-area.jsonl"), rejectedOutOfArea);
   log(`[run] excluded ${rejectedOutOfArea.length} leads di luar area target`);
 }
-const qualified = filterByMinReviews(areaScoped, minReviews);
-const rejectedMinReviews = excludedByMinReviews(areaScoped, minReviews);
+const includeOwnWebsite = config.includeOwnWebsite !== false;
+const websiteScoped = filterByWebsite(areaScoped, includeOwnWebsite);
+const rejectedOwnWebsite = excludedByWebsite(areaScoped, includeOwnWebsite);
+if (rejectedOwnWebsite.length) {
+  writeJsonl(path.join(outDir, "rejected-own-website.jsonl"), rejectedOwnWebsite);
+  log(`[run] excluded ${rejectedOwnWebsite.length} leads dengan website sendiri (pakai --dengan-website untuk ikutkan)`);
+}
+const qualified = filterByMinReviews(websiteScoped, minReviews);
+const rejectedMinReviews = excludedByMinReviews(websiteScoped, minReviews);
 if (rejectedMinReviews.length) {
   writeJsonl(path.join(outDir, "rejected-min-reviews.jsonl"), rejectedMinReviews);
   log(`[run] excluded ${rejectedMinReviews.length} leads dengan review < ${minReviews}`);
@@ -124,7 +210,9 @@ function sameProfile(previous, current) {
   const curNeeds = (current.needs || []).map((need) => need.key || need).join(",");
   const prevArea = previous.area_name || previous.region || "";
   const curArea = current.area_name || current.region || "";
-  return previous.industry === current.industry && prevArea === curArea && prevNeeds === curNeeds;
+  const prevWebsite = previous.include_own_website ?? true;
+  const curWebsite = current.include_own_website ?? true;
+  return previous.industry === current.industry && prevArea === curArea && prevNeeds === curNeeds && prevWebsite === curWebsite;
 }
 
 let finalRows = qualified;
@@ -148,6 +236,7 @@ if (profileMode && args["no-merge"] !== true) {
     previousMerged = previousRows.length;
     finalRows = mergeUniqueLeads(previousRows, finalRows);
     finalRows = profileMode ? filterByArea(finalRows, config) : finalRows;
+    finalRows = filterByWebsite(finalRows, includeOwnWebsite);
     finalRows = filterByMinReviews(finalRows, minReviews);
     if (previousMerged) {
       log(`[run] merged ${previousMerged} lead lama; total unique setelah dedupe: ${finalRows.length}`);
@@ -174,6 +263,8 @@ const meta = {
   meetsMinLeads,
   rejectedMinReviews: rejectedMinReviews.length,
   rejectedOutOfArea: rejectedOutOfArea.length,
+  rejectedOwnWebsite: rejectedOwnWebsite.length,
+  includeOwnWebsite,
   previousMerged,
   dedupe: profileMode ? "persistent-by-place_id-and-phone" : "run-only",
 };
@@ -187,6 +278,7 @@ if (config.profile) {
     scoring: config.scoring,
     minReviews: config.minReviews,
     minLeads: config.minLeads,
+    includeOwnWebsite: config.includeOwnWebsite,
     dedupe: { strategy: "unique place_id / normalized name+phone", persistent: true },
   });
 }

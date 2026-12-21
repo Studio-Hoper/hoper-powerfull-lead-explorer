@@ -98,3 +98,19 @@ export function excludedByArea(leads, config = {}) {
   const kept = new Set(filterByArea(leads, config));
   return leads.filter((lead) => !kept.has(lead));
 }
+
+function websiteKindOf(lead) {
+  return lead.website_kind || lead.enrichment?.website_kind || (lead.website ? "website" : "none");
+}
+
+/** Default bisnis tanpa website sendiri; social/contact link dihitung bukan website sendiri. */
+export function filterByWebsite(leads, includeOwnWebsite = false) {
+  if (includeOwnWebsite) return leads;
+  return leads.filter((lead) => websiteKindOf(lead) !== "website");
+}
+
+export function excludedByWebsite(leads, includeOwnWebsite = false) {
+  if (includeOwnWebsite) return [];
+  const kept = new Set(filterByWebsite(leads, false));
+  return leads.filter((lead) => !kept.has(lead));
+}

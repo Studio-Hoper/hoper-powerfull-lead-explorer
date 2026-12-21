@@ -158,6 +158,7 @@ function profileMarkdown(meta = {}) {
   const targetLine = minLeads != null
     ? `- **Target minimal lead:** ${minLeads} lead unique${resultCount != null ? `; hasil qualified: ${resultCount}${meta.meetsMinLeads ? " (target terpenuhi)" : " (target belum terpenuhi)"}` : ""}`
     : "";
+  const includeOwnWebsite = profile.include_own_website ?? meta.includeOwnWebsite ?? true;
   return `## Profil Pencarian
 
 - **Formula:** \`${profile.formula || "{industri} + {daerah} + {kebutuhan}"}\`
@@ -168,6 +169,7 @@ ${needs || "  - -"}
 - **Sumber:** ${profile.source || "-"}
 ${minReviews != null ? `- **Minimum review:** ${minReviews}` : ""}
 ${targetLine}
+- **Filter website:** ${includeOwnWebsite ? "termasuk bisnis yang sudah punya website sendiri" : "hanya tanpa website sendiri (link sosial/kontak tetap masuk)"}
 - **Dedupe:** ${profile.dedupe || "unique by place_id / normalized name+phone"}
 
 `;

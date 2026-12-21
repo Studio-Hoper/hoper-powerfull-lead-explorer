@@ -17,6 +17,7 @@ export function normalizeConfig(config) {
   if (!Array.isArray(config.serviceTargets)) config.serviceTargets = [];
   if (config.minReviews == null) config.minReviews = 0;
   if (config.minLeads == null) config.minLeads = 0;
+  if (typeof config.includeOwnWebsite !== "boolean") config.includeOwnWebsite = true;
   if (!config.search) config.search = {};
   if (!config.scoring) config.scoring = {};
   return config;

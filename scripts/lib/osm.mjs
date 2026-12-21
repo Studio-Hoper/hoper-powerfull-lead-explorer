@@ -115,17 +115,19 @@ export function mapOsmElement(element, region) {
   const category = tags.shop || tags.craft || tags.amenity || null;
   const lat = element.lat ?? element.center?.lat ?? null;
   const lon = element.lon ?? element.center?.lon ?? null;
+  const city = tags["addr:city"] || region.name;
   const address = [
     tags["addr:street"],
     tags["addr:housenumber"],
     tags["addr:postcode"]
   ].filter(Boolean).join(" ") || null;
+  const mapsSearch = [name, address, city].filter(Boolean).join(", ");
 
   return {
     place_id: `osm:${element.type}/${element.id}`,
     name,
     address,
-    city: tags["addr:city"] || region.name,
+    city,
     primary_type: category,
     types: category ? [category] : [],
     category,
@@ -137,9 +139,9 @@ export function mapOsmElement(element, region) {
     wa_status: phone.wa_link ? "candidate" : "unavailable",
     is_mobile: phone.is_mobile,
     website,
-    maps_url: lat != null && lon != null
-      ? `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`
-      : null,
+    // OSM coordinates are often approximate/outdated; search Google Maps by name+address+city instead of raw lat/lon.
+    maps_url: mapsSearch ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsSearch)}` : null,
+    maps_url_kind: "search-by-name-address",
     osm_url: `https://www.openstreetmap.org/${element.type}/${element.id}`,
     rating: null,
     review_count: null,

@@ -165,6 +165,7 @@ export function buildProfileConfig({
   source = "auto",
   minReviews = 10,
   minLeads = 50,
+  includeOwnWebsite = false,
 }) {
   const industryInfo = industryProfile(industry);
   const needKeys = parseNeeds(needs);
@@ -187,6 +188,7 @@ export function buildProfileConfig({
       source,
       min_reviews: Number.isFinite(reviewMinimum) ? reviewMinimum : 10,
       min_leads: Number.isFinite(leadMinimum) ? leadMinimum : 50,
+      include_own_website: Boolean(includeOwnWebsite),
       dedupe: "unique by place_id / normalized name+phone; rerun updates same lead",
       generated_at: new Date().toISOString(),
     },
@@ -196,6 +198,7 @@ export function buildProfileConfig({
     currency: "IDR",
     minReviews: Number.isFinite(reviewMinimum) ? reviewMinimum : 10,
     minLeads: Number.isFinite(leadMinimum) ? leadMinimum : 50,
+    includeOwnWebsite: Boolean(includeOwnWebsite),
     regions: [region || { name: areaName, rectangle: null }],
     keywords: industryInfo.keywords,
     nicheKeywords: industryInfo.nicheKeywords,

@@ -11,7 +11,7 @@ import { buildOverpassQuery, mapOsmElement } from "../scripts/lib/osm.mjs";
 import { parseNeeds } from "../scripts/lib/needs.mjs";
 import { buildProfileConfig, industryProfile } from "../scripts/lib/profile.mjs";
 import { parseArgs } from "../scripts/lib/config.mjs";
-import { dedupeLeads, mergeUniqueLeads, filterByMinReviews, filterByArea } from "../scripts/lib/dedupe.mjs";
+import { dedupeLeads, mergeUniqueLeads, filterByMinReviews, filterByArea, filterByWebsite } from "../scripts/lib/dedupe.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const html = fs.readFileSync(path.join(root, "fixtures/website.html"), "utf8");
@@ -315,4 +315,52 @@ test("accepts compact key:value CLI args and slash-separated needs", () => {
     "company_profile",
     "catalog_digital"
   ]);
+});
+
+test("OSM Google Maps URL searches by name+address instead of raw OSM coordinates", () => {
+  const lead = mapOsmElement({
+    type: "node",
+    id: 124,
+    lat: -7.98,
+    lon: 112.63,
+    tags: {
+      name: "Toko Motor Contoh",
+      shop: "motorcycle",
+      "addr:street": "Jl. Contoh",
+      "addr:housenumber": "1",
+      "addr:city": "Kota Malang"
+    }
+  }, { name: "Kota Malang" });
+  assert.equal(lead.maps_url_kind, "search-by-name-address");
+  assert.equal(lead.maps_url, "https://www.google.com/maps/search/?api=1&query=Toko%20Motor%20Contoh%2C%20Jl.%20Contoh%201%2C%20Kota%20Malang");
+  assert.equal(lead.location.latitude, -7.98);
+  assert.match(lead.osm_url, /openstreetmap\.org\/node\/124/);
+});
+
+test("filters out own websites by default but keeps social-only links and supports --dengan-website", () => {
+  const leads = [
+    { name: "Tanpa web", website_kind: "none" },
+    { name: "Sosial saja", website_kind: "social", website: "https://instagram.com/x" },
+    { name: "Punya web", website_kind: "website", website: "https://contoh.id" }
+  ];
+  assert.deepEqual(filterByWebsite(leads, false).map((x) => x.name), ["Tanpa web", "Sosial saja"]);
+  assert.deepEqual(filterByWebsite(leads, true).map((x) => x.name), ["Tanpa web", "Sosial saja", "Punya web"]);
+});
+
+test("profile defaults to excluding own websites and exposes includeOwnWebsite option", () => {
+  const base = buildProfileConfig({
+    industry: "industri tekstil",
+    regionName: "Kota Tasikmalaya",
+    needs: "company profile"
+  });
+  assert.equal(base.includeOwnWebsite, false);
+  assert.equal(base.profile.include_own_website, false);
+  const withSite = buildProfileConfig({
+    industry: "industri tekstil",
+    regionName: "Kota Tasikmalaya",
+    needs: "company profile",
+    includeOwnWebsite: true
+  });
+  assert.equal(withSite.includeOwnWebsite, true);
+  assert.equal(withSite.profile.include_own_website, true);
 });

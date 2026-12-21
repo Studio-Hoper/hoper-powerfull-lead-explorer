@@ -47,7 +47,24 @@ node scripts/run.mjs \
   needs:"company profile/desain/katalog/erp"
 ```
 
-Default: `--min-reviews 10`, `--min-leads 50`, filter area, dedupe persisten. Untuk memakai Google Maps browser, tambahkan `--input output/.../google-maps-leads.jsonl` setelah import (lihat bagian Sumber data).
+Default: `--min-reviews 10`, `--min-leads 50`, filter area, **filter website: default hanya bisnis tanpa website sendiri** (link sosial/kontak tetap masuk; pakai `--dengan-website` untuk ikutkan bisnis yang sudah punya website), dedupe persisten. Untuk memakai Google Maps browser, tambahkan `--input output/.../google-maps-leads.jsonl` setelah import (lihat bagian Sumber data).
+
+## Alur bergerbang (gabungan `scrap-google-maps`)
+
+Sebelum discovery, ikuti 4 gerbang di `references/gates.md`:
+
+1. **Gerbang 1 — Industri & kebutuhan:** usulkan industri + `needs`, minta user memilih/menyetujui.
+2. **Gerbang 2 — Daerah:** usulkan kota/kabupaten yang cocok, minta user memilih.
+3. **Gerbang 3 — Kriteria:** konfirmasi `min-reviews` (default 10), filter website (default tanpa website sendiri; `--dengan-website` untuk menyertakan), target `min-leads` (default 50), sumber (default **OSM gratis**; Places API berbayar; browser user-directed).
+4. **Gerbang 4 — Plan & approval:** jalankan dry-run dulu (tanpa jaringan/API berbayar):
+   ```bash
+   node scripts/run.mjs \
+     industry:"industri tekstil" region:"Kota Tasikmalaya" \
+     needs:"company profile/desain/katalog/erp" --dry-run
+   ```
+   Tampilkan `plan.md`/`plan.json`, minta persetujuan eksplisit user, baru jalankan tanpa `--dry-run`.
+
+Jangan memanggil Places API berbayar atau menjalankan discovery sebelum Gerbang 4 disetujui. Referensi analisis industri/kota/kriteria/layanan, anti-halusinasi, anti-redundansi, dan template plan diadopsi dari paket `scrap-google-maps` dan tersedia di `references/`.
 
 ## Formula query
 
@@ -80,6 +97,7 @@ node scripts/run.mjs \
 Default mode formula:
 - `--min-reviews 10` — hanya lead dengan minimal 10 review; review `<10` atau `unknown` dibuang. Pakai `--min-reviews 0` untuk menonaktifkan (mis. OSM yang tidak memberi jumlah review).
 - `--min-leads 50` — target minimal 50 lead unique dengan kontak; runner memberi peringatan, exit code `2`, dan `summary.md` menandai target belum terpenuhi bila kurang. Jangan mengarang lead untuk menutup kekurangan; perluas query/area atau ambil detail lebih banyak.
+- **Filter website:** default hanya bisnis **tanpa website sendiri**; URL media sosial/WhatsApp/linktr dihitung bukan website sendiri. Pakai `--dengan-website` untuk mengikutkan bisnis yang sudah punya website (mis. kebutuhan ERP/Settle). Exclusion dicatat di `rejected-own-website.jsonl`.
 - Filter area target otomatis membuang lead yang alamat/city-nya di luar daerah.
 - **Unique + dedupe persisten**: lead didedupe berdasarkan `place_id` Google, lalu kombinasi nama+telepon ternormalisasi; di output dir yang sama, rerun meng-update lead lama dan menambah yang baru tanpa duplikasi baris. Pakai `--no-merge` jika ingin output sekali jalan saja.
 
@@ -110,8 +128,8 @@ Tahapan terpisah tetap tersedia (`discover.mjs`, `enrich.mjs`, `score.mjs`, `exp
 
 ## Sumber data
 
-- **OpenStreetMap/Overpass** — default otomatis, gratis, legal.
-- **Google Places API (New)** — opsional (`--source places`, butuh `GOOGLE_MAPS_API_KEY`).
+- **OpenStreetMap/Overpass** — default otomatis, gratis, legal. Koordinat OSM bisa perkiraan/centroid/ketinggalan; `maps_url` dibuat sebagai **pencarian Google Maps berdasarkan nama + alamat + kota**, bukan lat/lon mentah. `osm_url` tetap menunjuk objek OSM asli; koordinat mentah ada di `location` untuk audit.
+- **Google Places API (New)** — opsional (`--source places`, butuh `GOOGLE_MAPS_API_KEY`; berbayar setelah kuota gratis; selalu dry-run dan minta approval Gerbang 4).
 - **Browser Google Maps** — untuk riset user-directed: cari `{industri} {daerah}` di browser, simpan snapshot HTML publik halaman hasil dan detail tempat ke `html/search` dan `html/places`, ekstrak field penting ke `maps-place-details.json`, lalu import dengan `import-gmaps.mjs`. Jangan membuat scraper HTML massal, jangan bypass login/CAPTCHA, dan patuhi ToS.
 
 Jangan memakai AMAP untuk pasar Indonesia. Jangan commit API key ke repo/output/chat.
@@ -122,7 +140,8 @@ Jangan memakai AMAP untuk pasar Indonesia. Jangan commit API key ke repo/output/
 - Setiap skor punya evidence; data tidak diketahui ditulis `unknown`, bukan dikarang.
 - Mode `digital_services` memberi `service_scores`, `recommended_services`, `primary_service` per lead.
 - Format: `leads.csv`, `leads.jsonl`, `dossier.md`, `summary.md`, `profile.json` (mode formula), plus `raw.jsonl`, `enriched.jsonl`, `scored.jsonl`.
-- Mode formula juga menulis `rejected-min-reviews.jsonl` dan `rejected-out-of-area.jsonl` agar exclusion bisa diaudit.
+- Mode formula juga menulis `rejected-min-reviews.jsonl`, `rejected-out-of-area.jsonl`, dan `rejected-own-website.jsonl` agar exclusion bisa diaudit.
+- `--dry-run` menulis `plan.md`/`plan.json` tanpa memanggil jaringan/API berbayar.
 - Target minimal 50 lead unique per run tercantum di `summary.md` (`Target minimal lead ... target terpenuhi`).
 
 ## Prasyarat
