@@ -95,7 +95,7 @@ node scripts/run.mjs \
 ```
 
 Default mode formula:
-- `--min-reviews 10` — hanya lead dengan minimal 10 review; review `<10` atau `unknown` dibuang. Pakai `--min-reviews 0` untuk menonaktifkan (mis. OSM yang tidak memberi jumlah review).
+- `--min-reviews 10` — lead dengan jumlah review **diketahui** `<10` dibuang. OSM tidak menyediakan `review_count`; lead OSM dengan review `unknown` tetap masuk dengan catatan `unknown` (bukan dianggap <10). Untuk filter review ketat gunakan data Places/browser Google Maps atau `--min-reviews 0` untuk menonaktifkan.
 - `--min-leads 50` — target minimal 50 lead unique dengan kontak; runner memberi peringatan, exit code `2`, dan `summary.md` menandai target belum terpenuhi bila kurang. Jangan mengarang lead untuk menutup kekurangan; perluas query/area atau ambil detail lebih banyak.
 - **Filter website:** default hanya bisnis **tanpa website sendiri**; URL media sosial/WhatsApp/linktr dihitung bukan website sendiri. Pakai `--dengan-website` untuk mengikutkan bisnis yang sudah punya website (mis. kebutuhan ERP/Settle). Exclusion dicatat di `rejected-own-website.jsonl`.
 - Filter area target otomatis membuang lead yang alamat/city-nya di luar daerah.

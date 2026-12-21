@@ -26,7 +26,7 @@ node scripts/run.mjs \
 ```
 
 Formula mode defaults:
-- `--min-reviews 10` (exclude leads with fewer than 10 reviews or unknown review count)
+- `--min-reviews 10` (exclude leads with known review count below 10; unknown review counts from OSM are kept and marked unknown — use Places/browser Maps for strict review data)
 - `--min-leads 50` (target minimum 50 unique contactable leads; exit code 2 + warning if not met)
 - website filter: default **excludes businesses with their own website** (social/WhatsApp/linktr links still count as no own website); use `--dengan-website` to include them (ERP/Settle)
 - area filter rejects leads outside the target region

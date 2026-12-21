@@ -60,7 +60,7 @@ Priority digital: A >= 90, B >= 80, C < 80, X = tutup.
 
 ## Filter kualifikasi dan dedupe (mode formula)
 
-- **Minimum review:** default `minReviews = 10`; lead dengan `review_count < 10` atau review tidak diketahui dibuang ke `rejected-min-reviews.jsonl`. Nonaktifkan dengan `--min-reviews 0`.
+- **Minimum review:** default `minReviews = 10`; lead dengan `review_count` diketahui `< 10` dibuang ke `rejected-min-reviews.jsonl`. Review `unknown` (umumnya dari OSM yang tidak menyediakan jumlah review) tetap masuk dengan catatan unknown. Nonaktifkan dengan `--min-reviews 0`.
 - **Filter area:** lead yang alamat/city-nya tidak cocok dengan nama daerah target dibuang ke `rejected-out-of-area.jsonl`.
 - **Target minimal lead:** default `minLeads = 50` lead unique yang punya kontak; `summary.md` mencantumkan status target, dan runner exit code `2` bila belum terpenuhi.
 - **Dedupe:** identitas lead = `place_id` (utama), lalu `normalized name + normalized phone`; rerun di output dir yang sama menggabungkan lead lama + baru dengan update record terkini, tidak membuat baris duplikat. `--no-merge` mematikan merge persisten.

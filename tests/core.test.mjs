@@ -247,14 +247,14 @@ test("exports formula metadata and recommended service columns", () => {
   assert.match(csv, /Company profile \(profil perusahaan \/ web\) \(100\)/);
 });
 
-test("filters leads below minimum review count and rejects unknown review counts", () => {
+test("filters known reviews below minimum but keeps unknown review counts (OSM)", () => {
   const rows = filterByMinReviews([
     { name: "A", review_count: 10 },
     { name: "B", review_count: 9 },
     { name: "C", review_count: null },
     { name: "D" }
   ], 10);
-  assert.deepEqual(rows.map((row) => row.name), ["A"]);
+  assert.deepEqual(rows.map((row) => row.name), ["A", "C", "D"]);
 });
 
 test("dedupes repeated searches and preserves unique rows across reruns", () => {

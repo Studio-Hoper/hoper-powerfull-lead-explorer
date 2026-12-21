@@ -81,7 +81,7 @@ if (dryRun) {
       provider: "OpenStreetMap/Overpass",
       billable: false,
       overpass_queries: config.regions.length,
-      note: "1 query Overpass per region; gratis, tanpa API key.",
+      note: "1 query Overpass per region; gratis, tanpa API key; OSM tidak menyediakan review_count sehingga filter min-review hanya berlaku untuk review diketahui.",
     };
   } else if (source === "places") {
     estimate = {

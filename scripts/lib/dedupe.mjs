@@ -64,8 +64,11 @@ export function filterByMinReviews(leads, minReviews = 0) {
   const minimum = Number(minReviews);
   if (!Number.isFinite(minimum) || minimum <= 0) return leads;
   return leads.filter((lead) => {
-    const reviews = Number(lead.review_count);
-    return Number.isFinite(reviews) && reviews >= minimum;
+    const raw = lead.review_count;
+    // OSM tidak menyediakan jumlah review; unknown tidak boleh diperlakukan sebagai "< 10".
+    if (raw == null || raw === "") return true;
+    const reviews = Number(raw);
+    return Number.isFinite(reviews) ? reviews >= minimum : true;
   });
 }
 
