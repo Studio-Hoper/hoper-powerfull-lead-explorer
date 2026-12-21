@@ -1,6 +1,6 @@
 ---
 name: hoper-powerfull-lead-explorer
-description: "Hoper Powerfull Lead Explorer: discover and qualify Indonesian SMBs using the formula {industri} + {daerah} + {kebutuhan}; OSM/Overpass default, Google Places API optional, and user-directed Google Maps browser research with HTML snapshots; service-need scoring for company profile, social media design, digital catalog, and ERP."
+description: "Hoper Powerfull Lead Explorer: discover and qualify Indonesian SMBs using {industri} + {daerah} + {kebutuhan}; OSM default, Places API optional, Google Maps browser research; scores 5 Hoper services (Company profile website, Social media & marketing design, Katalog / e-commerce website, Marketing boost, ERP B2B) against the 3-segment V/V-X/X matrix."
 ---
 
 # Hoper Powerfull Lead Explorer
@@ -29,14 +29,14 @@ Alternatif lokasi skill user: `~/.agents/skills/hoper-powerfull-lead-explorer`. 
 Cukup tulis nama skill dan tiga parameter formula:
 
 ```text
-hoper-powerfull-lead-explorer industry:"industri tekstil" region:"Kota & Kabupaten Tasikmalaya" needs:"company profile/desain/katalog/erp"
+hoper-powerfull-lead-explorer industry:"industri tekstil" region:"Kota & Kabupaten Tasikmalaya" needs:"company profile website/katalog e-commerce/marketing boost/social media & marketing design"
 ```
 
 Arti parameter:
 - `industry:` → `--industry`
 - `region:` → `--region`
-- `needs:` → `--needs`, dipisah `/`, koma, atau titik koma; alias yang dikenali:
-  `company profile`, `desain`/`desain media sosial`, `katalog`/`katalog digital (web/pdf)`, `erp`.
+- `needs:` → `--needs`, dipisah `/`, koma, atau titik koma; lima layanan:
+  `company profile website`, `social media & marketing design`, `katalog / e-commerce website`, `marketing boost` (Maps/GMB/SEO/konten organik/opsional Ads), `erp (B2B)`.
 
 CLI langsung juga menerima bentuk ringkas yang sama:
 
@@ -44,7 +44,7 @@ CLI langsung juga menerima bentuk ringkas yang sama:
 node scripts/run.mjs \
   industry:"industri tekstil" \
   region:"Kota & Kabupaten Tasikmalaya" \
-  needs:"company profile/desain/katalog/erp"
+  needs:"company profile website/katalog e-commerce/marketing boost/social media & marketing design"
 ```
 
 Default: `--min-reviews 10`, `--min-leads 50`, filter area, **filter website: default hanya bisnis tanpa website sendiri** (link sosial/kontak tetap masuk; pakai `--dengan-website` untuk ikutkan bisnis yang sudah punya website), dedupe persisten. Untuk memakai Google Maps browser, tambahkan `--input output/.../google-maps-leads.jsonl` setelah import (lihat bagian Sumber data).
@@ -75,12 +75,18 @@ Jangan memanggil Places API berbayar atau menjalankan discovery sebelum Gerbang 
 - **{industri}** → `keywords` untuk discovery + `nicheKeywords` untuk industry fit + tag/nama OSM. Preset `tekstil` tersedia; industri lain memakai fallback kata kunci.
 - **{daerah}** → nama area + bounding box (OSM/Places) atau label area untuk input Google Maps.
 - **{kebutuhan}** → `serviceTargets` yang mengubah rubrik scoring dan rekomendasi layanan:
-  - `company_profile` — company profile / profil perusahaan (web/PDF)
-  - `social_media_design` — perombakan/pembuatan desain media sosial
-  - `catalog_digital` — katalog digital (web/PDF)
-  - `erp` — ERP / sistem operasional
+  - `company_profile` — Company profile website (Gian)
+  - `social_media_design` — Social media & marketing design (Gian)
+  - `catalog_digital` — Katalog / e-commerce website (Gian & Adrian)
+  - `marketing_boost` — Marketing boost (Rafly): Maps, optimasi Google My Business, optimasi SEO, konten organik improvement, (opsional) Ads
+  - `erp` — ERP (B2B) (Adrian)
+- Setiap lead diberi **segmen** dan **matrix layanan × segmen** di `references/analisis-layanan.md`:
+  - Bisnis Konvensional: Marketing boost V; Social media & marketing design V/X; lainnya X
+  - Bisnis On The Go/Mulai Berkembang: Social media & marketing design V; Company profile website V/X; Katalog / e-commerce website V/X; Marketing boost X; ERP X
+  - Bisnis Settle/Proper: Company profile website V; Katalog / e-commerce website V; ERP V/X; Marketing boost X; Social media & marketing design X
+  - Kebutuhan ber-matrix X tidak masuk `recommended_services`/`primary_service` dan dicatat di evidence.
 
-Contoh kebutuhan yang diterima: `"company profile, desain media sosial, katalog digital (web/pdf)"`.
+Contoh kebutuhan yang diterima: `"company profile website, social media & marketing design, katalog / e-commerce website, marketing boost"` — alias lama seperti `company profile`, `desain media sosial`, `katalog digital (web/pdf)`, `erp` tetap dikenali.
 
 ## Command utama
 
@@ -90,7 +96,7 @@ Mode formula (tanpa menulis config manual):
 node scripts/run.mjs \
   --industry "industri tekstil" \
   --region "Kota & Kabupaten Tasikmalaya" \
-  --needs "company profile, desain media sosial, katalog digital (web/pdf)" \
+  --needs "company profile website/katalog e-commerce/marketing boost/social media & marketing design" \
   --out output/tasikmalaya-tekstil
 ```
 
@@ -112,7 +118,7 @@ node scripts/import-gmaps.mjs \
 node scripts/run.mjs \
   --industry "industri tekstil" \
   --region "Kota & Kabupaten Tasikmalaya" \
-  --needs "company profile, desain media sosial, katalog digital (web/pdf)" \
+  --needs "company profile website/katalog e-commerce/marketing boost/social media & marketing design" \
   --input output/tasikmalaya-tekstil/google-maps-leads.jsonl \
   --out output/tasikmalaya-tekstil
 ```
@@ -139,7 +145,7 @@ Jangan memakai AMAP untuk pasar Indonesia. Jangan commit API key ke repo/output/
 - Lead di area dan niche yang diminta, dengan `place_id`, telepon ternormalisasi, `wa_link` kandidat (bukan verifikasi WhatsApp).
 - `maps_url` selalu URL bersih `https://www.google.com/maps/search/?api=1&query=<nama + alamat + kota>`; URL asli sumber disimpan di `maps_url_original` (JSONL) untuk audit, `maps_url_kind: "search-by-name-address"`.
 - Setiap skor punya evidence; data tidak diketahui ditulis `unknown`, bukan dikarang.
-- Mode `digital_services` memberi `service_scores`, `recommended_services`, `primary_service` per lead.
+- Mode `digital_services` memberi `service_scores`, `recommended_services`, `primary_service` per lead, serta `segment`, `services_fit` (matrix V/V X/X), dan `offered_services`.
 - Format: `leads.csv`, `leads.jsonl`, `dossier.md`, `summary.md`, `profile.json` (mode formula), plus `raw.jsonl`, `enriched.jsonl`, `scored.jsonl`.
 - Mode formula juga menulis `rejected-min-reviews.jsonl`, `rejected-out-of-area.jsonl`, dan `rejected-own-website.jsonl` agar exclusion bisa diaudit.
 - `--dry-run` menulis `plan.md`/`plan.json` tanpa memanggil jaringan/API berbayar.
@@ -157,11 +163,13 @@ Jangan memakai AMAP untuk pasar Indonesia. Jangan commit API key ke repo/output/
 1. **Profile** — `{industri}` + `{daerah}` + `{kebutuhan}` menjadi config (keywords, region, serviceTargets, scoring).
 2. **Discover** — OSM/Overpass, Places API, atau `--input` JSONL hasil browser/import.
 3. **Enrich** — fetch halaman publik website (homepage, produk, tentang, kontak, grosir). Deteksi platform, cart, marketplace, social profiles, halaman about/contact/catalog, dan ERP/platform signal. URL sosial-saja (Instagram/wa.me/linktr.ee) tidak dianggap company website.
-4. **Score** — mode ERP lama (100 poin) atau mode `digital_services` bila kebutuhan digital dipilih:
+4. **Score** — mode ERP lama (100 poin) atau mode `digital_services` bila kebutuhan digital/marketing boost dipilih:
    - Industry fit 30
    - Business presence 15 (factory/wholesaler/retail signal, alamat, jam buka, review count)
    - Contactability 15 (mobile 15, telepon rumah 7)
-   - Need gap 40 (rata-rata skor gap tiap kebutuhan)
+   - Need gap 40 (rata-rata skor gap kebutuhan eligible × 40%; kebutuhan matrix X dikeluarkan)
+   - Segment: **Bisnis Konvensional / Bisnis On The Go/Mulai Berkembang / Bisnis Settle/Proper / unknown** berdasarkan website/social, jumlah ulasan, dan rating.
+   - Matrix: Marketing boost, Social media & marketing design, Company profile website, Katalog / e-commerce website, ERP (B2B) — nilai `V`, `V / X`, `X`.
    - Priority: A >= 90, B >= 80, C < 80, X = tutup/disqualifier.
    - Gap digital dinilai sebagai **sinyal peluang** (“tidak tercantum di sumber; verifikasi manual”), bukan klaim fakta.
 5. **Filter & Dedupe** — buang lead di luar area, buang review `< min-reviews` (default 10), dedupe by `place_id`/nama+telepon, gabungkan dengan lead lama di output dir yang sama, lalu cek target `min-leads` (default 50).

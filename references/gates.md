@@ -6,9 +6,9 @@ Alur wajib sebelum menjalankan discovery:
 
 | Tahap | Yang ditanyakan / dikerjakan | Referensi | Gerbang |
 |---|---|---|---|
-| 1. Industri & kebutuhan | Cocokkan layanan/kebutuhan (`company profile`, `desain media sosial`, `katalog digital`, `erp`) dengan industri. Usulkan 2–4 kandidat + alasan. | `analisis-layanan.md`, `analisis-industri.md` | User pilih / setujui |
+| 1. Industri & kebutuhan | Cocokkan lima layanan/kebutuhan (`company profile website`, `social media & marketing design`, `katalog / e-commerce website`, `marketing boost`, `erp (B2B)`) dengan industri. Usulkan 2–4 kandidat + alasan. | `analisis-layanan.md`, `analisis-industri.md` | User pilih / setujui |
 | 2. Daerah | Usulkan kota/kabupaten yang kuat di industri itu. | `analisis-kota.md` | User pilih / setujui |
-| 3. Kriteria | Tetapkan `needs`, `min reviews` (default 10), filter website (default **tanpa website sendiri**; `--dengan-website` untuk ikutkan), target `min-leads` (default 50), sumber data (OSM default; Places berbayar; browser user-directed), apakah laporan perlu ke Google Sheet. | `analisis-kriteria-bisnis.md`, `parameter` di referensi ini | User setujui |
+| 3. Kriteria | Tetapkan `needs` (5 layanan), `min reviews` (default 10), filter website (default **tanpa website sendiri**; `--dengan-website` untuk ikutkan), target `min-leads` (default 50), sumber data (OSM default; Places berbayar; browser user-directed), apakah laporan perlu ke Google Sheet. Rekomendasi dan layanan yang ditawarkan wajib mengikuti matrix layanan × segmen di `analisis-layanan.md`. | `analisis-kriteria-bisnis.md`, `parameter` di referensi ini | User setujui |
 | 4. Plan & approval | Jalankan `node scripts/run.mjs ... --dry-run` untuk menulis `plan.md`/`plan.json`; tampilkan plan; minta persetujuan eksplisit. | `google-map-scrap-plan.md`, `anti-halusinasi.md`, `anti-redundansi.md` | User setujui sebelum run tanpa `--dry-run` |
 
 ## Aturan gerbang

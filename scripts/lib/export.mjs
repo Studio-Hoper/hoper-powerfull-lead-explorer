@@ -42,11 +42,18 @@ const COLUMNS = [
   "modules_sales",
   "modules_pos",
   "modules_accounting",
+  "segment",
+  "segment_key",
+  "segment_reason",
+  "offered_services",
+  "services_fit",
   "primary_service",
   "recommended_services",
   "service_company_profile",
   "service_social_media_design",
   "service_catalog_digital",
+  "service_marketing_boost",
+  "service_erp",
   "evidence",
   "unknowns",
   "profile_formula",
@@ -109,11 +116,20 @@ export function rowOf(lead, meta = {}) {
     modules_sales: modules.sales || "",
     modules_pos: modules.pos || "",
     modules_accounting: modules.accounting || "",
+    segment: lead.segment || "",
+    segment_key: lead.segment_key || "",
+    segment_reason: lead.segment_reason || "",
+    offered_services: (lead.offered_services || []).map((key) => needLabel(key)).join("; "),
+    services_fit: lead.services_fit
+      ? Object.entries(lead.services_fit).map(([key, value]) => `${needLabel(key)}: ${value}`).join("; ")
+      : "",
     primary_service: services.find((service) => service.key === lead.primary_service)?.label || lead.primary_service || "",
     recommended_services: services.map((service) => `${service.label} (${service.score})`).join("; "),
     service_company_profile: lead.service_scores?.company_profile?.score ?? "",
     service_social_media_design: lead.service_scores?.social_media_design?.score ?? "",
     service_catalog_digital: lead.service_scores?.catalog_digital?.score ?? "",
+    service_marketing_boost: lead.service_scores?.marketing_boost?.score ?? "",
+    service_erp: lead.service_scores?.erp?.score ?? "",
     evidence: lead.evidence || [],
     unknowns: lead.unknowns || [],
     profile_formula: profile.formula || "",
@@ -196,6 +212,16 @@ export function summaryMarkdown(leads, generatedAt = new Date().toISOString(), m
   const serviceRows = primaryServiceCounts(leads)
     .map(([key, count]) => `- ${needLabel(key)}: **${count}** lead`)
     .join("\n");
+  const segmentCounts = new Map();
+  for (const lead of leads) {
+    const label = lead.segment || "unknown";
+    segmentCounts.set(label, (segmentCounts.get(label) || 0) + 1);
+  }
+  const segmentRows = [...segmentCounts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([label, count]) => `- ${label}: **${count}** lead`)
+    .join("\n");
+  const segmentSection = segmentRows ? `## Segmentasi\n\n${segmentRows}\n\n` : "";
   const serviceSection = serviceRows
     ? `## Peluang layanan utama\n\n${serviceRows}\n\n`
     : "";
@@ -215,7 +241,7 @@ ${profileMarkdown(meta)}## Ringkasan
 - Punya website (non-sosial): **${withWebsite}**
 - Punya marketplace: **${withMarketplace}**
 
-${serviceSection}## Cara pakai
+${segmentSection}${serviceSection}## Cara pakai
 
 1. Mulai dari priority A, lalu B.
 2. Buka wa_link hanya setelah cek nama dan konteks bisnis.
@@ -248,8 +274,12 @@ export function dossierMarkdown(leads, generatedAt = new Date().toISOString(), m
         .map(([key, value]) => `${key}: ${value}`)
         .join(", ");
       const services = (lead.recommended_services || [])
-        .map((service) => `  - **${service.label}** — ${service.score}/100: ${service.reason}`)
+        .map((service) => `  - **${service.label}**${service.fit ? ` [fit ${service.fit}]` : ""} — ${service.score}/100: ${service.reason}`)
         .join("\n");
+      const fitLines = lead.services_fit
+        ? Object.entries(lead.services_fit).map(([key, value]) => `- ${needLabel(key)}: ${value}`).join("\n")
+        : "- unknown";
+      const offered = (lead.offered_services || []).map((key) => needLabel(key)).join(", ") || "-";
       const primary = lead.recommended_services?.[0];
       const nextAction = lead.priority === "A"
         ? `Verifikasi manual, lalu chat dengan konteks spesifik${primary ? ` untuk ${primary.label}` : ""}.`
@@ -262,6 +292,12 @@ export function dossierMarkdown(leads, generatedAt = new Date().toISOString(), m
 - Maps: ${lead.maps_url || "unknown"}
 - Address: ${lead.address || "unknown"}
 - Category: ${lead.category || lead.primary_type || "unknown"}
+- Segment: **${lead.segment || "unknown"}**${lead.segment_reason ? ` — ${lead.segment_reason}` : ""}
+- Offered services: ${offered}
+
+**Services fit (matrix)**
+
+${fitLines}
 
 ${services ? `**Rekomendasi layanan**\n\n${services}\n` : ""}
 **Modules**: ${modules || "unknown"}

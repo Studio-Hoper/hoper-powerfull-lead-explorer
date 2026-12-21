@@ -1,6 +1,7 @@
 import { log } from "./io.mjs";
 import { isSocialOnlyUrl } from "./enrich.mjs";
 import { DIGITAL_NEED_KEYS, isDigitalNeed, needLabel } from "./needs.mjs";
+import { classifySegment } from "./segments.mjs";
 
 function lower(value) {
   return String(value || "").toLowerCase();
@@ -162,6 +163,7 @@ function scoreServiceLead(lead, config = {}) {
     /buka|open|24 jam/i.test(lower([lead.notes, ...(lead.opening_hours || [])].join(" ")));
   const hasAddress = Boolean(lead.address);
   const reviewCount = Number(lead.review_count || 0);
+  const segmentInfo = classifySegment(lead, enrichment, channels);
   const baseText = lower([
     lead.name,
     lead.primary_type,
@@ -233,6 +235,26 @@ function scoreServiceLead(lead, config = {}) {
         needScore = 25;
         reason = `estimasi ${productCount} link produk; katalog online sudah cukup banyak`;
       }
+    } else if (key === "marketing_boost") {
+      if (websiteKind === "none" || !lead.website) {
+        needScore = 100;
+        reason = "tidak ada website/tautan digital; peluang Marketing boost (Maps/GMB/SEO/konten organik)";
+      } else if (websiteKind === "social") {
+        needScore = 85;
+        reason = "hanya link sosial/kontak; peluang optimasi Maps/Google Business/SEO";
+      } else if (!enrichment.fetched) {
+        needScore = 60;
+        reason = "website tercantum tetapi tidak bisa dibaca; profil Maps/SEO perlu dicek";
+      } else if (!hasAboutPage && !hasCatalogPage) {
+        needScore = 75;
+        reason = "website minim halaman about/katalog; peluang SEO dan konten organik";
+      } else if (!socialCount) {
+        needScore = 65;
+        reason = "website ada tetapi tanpa link sosial; peluang konten organik & distribusi";
+      } else {
+        needScore = 45;
+        reason = "website dan sosial sudah ada; peluang optimasi Maps/SEO/konten lanjutan";
+      }
     } else if (key === "erp") {
       if (!enrichment.fetched) {
         needScore = 70;
@@ -248,11 +270,14 @@ function scoreServiceLead(lead, config = {}) {
       needScore = 50;
       reason = "kebutuhan kustom; belum ada rubrik spesifik";
     }
-    return { key, label: needLabel(key), score: needScore, reason };
+    const fit = segmentInfo.fit ? segmentInfo.fit[key] || "unknown" : "unknown";
+    return { key, label: needLabel(key), score: needScore, reason, fit };
   });
 
-  const avgNeedScore = needResults.length
-    ? needResults.reduce((sum, item) => sum + item.score, 0) / needResults.length
+  const eligibleNeeds = needResults.filter((item) => item.fit !== "X");
+  const gapSource = segmentInfo.fit ? eligibleNeeds : needResults;
+  const avgNeedScore = gapSource.length
+    ? gapSource.reduce((sum, item) => sum + item.score, 0) / gapSource.length
     : 0;
 
   const breakdown = {
@@ -274,17 +299,18 @@ function scoreServiceLead(lead, config = {}) {
   const closed = /CLOSED/i.test(String(lead.business_status || ""));
   const priority = closed ? "X" : score >= a ? "A" : score >= b ? "B" : "C";
 
-  const sortedNeeds = [...needResults].sort(
+  const sortedNeeds = [...eligibleNeeds].sort(
     (x, y) => y.score - x.score || targets.indexOf(x.key) - targets.indexOf(y.key)
   );
-  const recommended = sortedNeeds.map(({ key, label, score: needScore, reason }) => ({
+  const recommended = sortedNeeds.map(({ key, label, score: needScore, reason, fit }) => ({
     key,
     label,
     score: needScore,
-    reason
+    reason,
+    fit
   }));
   const serviceScores = Object.fromEntries(
-    needResults.map(({ key, score: needScore, reason }) => [key, { score: needScore, reason }])
+    needResults.map(({ key, score: needScore, reason, fit }) => [key, { score: needScore, reason, fit }])
   );
 
   const evidence = [];
@@ -309,7 +335,14 @@ function scoreServiceLead(lead, config = {}) {
   if (productCount) evidence.push(`estimated product/catalog links: ${productCount} (inferred)`);
   if (hasErp) evidence.push(`ERP/platform signal: ${(enrichment.erp_signals || []).join(", ") || "yes"}`);
   for (const item of sortedNeeds) {
-    evidence.push(`need ${item.label}: ${item.score}/100 — ${item.reason}`);
+    evidence.push(`need ${item.label} [fit ${item.fit}]: ${item.score}/100 — ${item.reason}`);
+  }
+  for (const item of needResults.filter((need) => need.fit === "X")) {
+    evidence.push(`matrix ${item.label}: X untuk segmen ${segmentInfo.label} — tidak ditawarkan`);
+  }
+  evidence.push(`segment: ${segmentInfo.label}${segmentInfo.reason ? ` — ${segmentInfo.reason}` : ""}`);
+  if (segmentInfo.offered_services?.length) {
+    evidence.push(`services fit (${segmentInfo.label}): ${segmentInfo.offered_services.map((key) => `${needLabel(key)} (${segmentInfo.fit[key]})`).join(", ")}`);
   }
 
   const unknowns = [];
@@ -319,6 +352,7 @@ function scoreServiceLead(lead, config = {}) {
   if (websiteKind === "website" && !enrichment.fetched) unknowns.push("website could not be read");
   if (!socialCount) unknowns.push("social media presence unknown (no profile link found; verify manually)");
   if (!productCount) unknowns.push("catalog size unknown");
+  if (segmentInfo.key === "unknown") unknowns.push("segment unknown: review/rating and website/social signals insufficient");
   if (hasErp) unknowns.push("ERP detected; confirm whether it covers inventory/purchase/accounting");
 
   const modules = {
@@ -339,6 +373,11 @@ function scoreServiceLead(lead, config = {}) {
     service_scores: serviceScores,
     recommended_services: recommended,
     primary_service: recommended[0]?.key || null,
+    segment: segmentInfo.label,
+    segment_key: segmentInfo.key,
+    segment_reason: segmentInfo.reason,
+    services_fit: segmentInfo.fit,
+    offered_services: segmentInfo.offered_services || [],
     modules_fit: modules,
     evidence,
     unknowns,
@@ -347,7 +386,17 @@ function scoreServiceLead(lead, config = {}) {
 }
 
 export function scoreLead(lead, config = {}) {
-  return usesServiceScoring(config) ? scoreServiceLead(lead, config) : scoreErpLead(lead, config);
+  if (usesServiceScoring(config)) return scoreServiceLead(lead, config);
+  const scored = scoreErpLead(lead, config);
+  const segmentInfo = classifySegment(lead, lead.enrichment || {}, lead.channels || {});
+  return {
+    ...scored,
+    segment: segmentInfo.label,
+    segment_key: segmentInfo.key,
+    segment_reason: segmentInfo.reason,
+    services_fit: segmentInfo.fit,
+    offered_services: segmentInfo.offered_services || []
+  };
 }
 
 export function scoreAll(leads, config = {}) {

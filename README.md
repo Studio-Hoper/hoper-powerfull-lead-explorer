@@ -12,8 +12,11 @@ This is not a demo builder and not an outreach bot. It produces a ranked lead li
 
 - **industri** drives discovery keywords + niche matching + OSM tags.
 - **daerah** is the target area/bbox.
-- **kebutuhan** drives service scoring and recommendations:
-  `company_profile`, `social_media_design`, `catalog_digital`, `erp`.
+- **kebutuhan** drives service scoring and recommendations (5 services):
+  `company_profile` (Company profile website), `social_media_design` (Social media & marketing design),
+  `catalog_digital` (Katalog / e-commerce website), `marketing_boost` (Marketing boost: Maps/GMB/SEO/organic/optional Ads),
+  `erp` (ERP B2B).
+- Segment + matrix per lead: Bisnis Konvensional / Bisnis On The Go/Mulai Berkembang / Bisnis Settle/Proper; matrix values V, V / X, X. See `references/analisis-layanan.md` and `references/scoring.md`.
 
 Example:
 
@@ -21,7 +24,7 @@ Example:
 node scripts/run.mjs \
   --industry "industri tekstil" \
   --region "Kota & Kabupaten Tasikmalaya" \
-  --needs "company profile, desain media sosial, katalog digital (web/pdf)" \
+  --needs "company profile website/katalog e-commerce/marketing boost/social media & marketing design" \
   --out output/tasikmalaya-tekstil
 ```
 
@@ -40,7 +43,7 @@ Input mode for browser-collected Google Maps research (save public HTML snapshot
 
 ```bash
 node scripts/import-gmaps.mjs --in output/tasikmalaya-tekstil/maps-place-details.json --out output/tasikmalaya-tekstil/google-maps-leads.jsonl --region "Kota & Kabupaten Tasikmalaya"
-node scripts/run.mjs --industry "industri tekstil" --region "Kota & Kabupaten Tasikmalaya" --needs "company profile, desain media sosial, katalog digital (web/pdf)" --input output/tasikmalaya-tekstil/google-maps-leads.jsonl --out output/tasikmalaya-tekstil
+node scripts/run.mjs --industry "industri tekstil" --region "Kota & Kabupaten Tasikmalaya" --needs "company profile website/katalog e-commerce/marketing boost/social media & marketing design" --input output/tasikmalaya-tekstil/google-maps-leads.jsonl --out output/tasikmalaya-tekstil
 ```
 
 ## What it does

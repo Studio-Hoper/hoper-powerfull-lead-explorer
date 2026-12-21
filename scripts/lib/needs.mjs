@@ -1,13 +1,25 @@
 export const NEEDS = {
   company_profile: {
     key: "company_profile",
-    label: "Company profile (profil perusahaan / web)",
-    aliases: ["company profile", "company_profile", "company-profile", "profil perusahaan", "profil", "company profile web", "company profile pdf"],
+    label: "Company profile website",
+    aliases: [
+      "company profile website",
+      "company_profile",
+      "company-profile",
+      "company profile",
+      "profil perusahaan",
+      "website company profile",
+      "profil",
+      "company profile web",
+      "company profile pdf",
+    ],
   },
   social_media_design: {
     key: "social_media_design",
-    label: "Perombakan/pembuatan desain media sosial",
+    label: "Social media & marketing design",
     aliases: [
+      "social media & marketing design",
+      "social media and marketing design",
       "social media design",
       "social_media_design",
       "social-media-design",
@@ -24,9 +36,14 @@ export const NEEDS = {
   },
   catalog_digital: {
     key: "catalog_digital",
-    label: "Katalog digital (web/PDF)",
+    label: "Katalog / e-commerce website",
     aliases: [
-      "catalog digital",
+      "katalog / e-commerce website",
+      "katalog e-commerce website",
+      "katalog / e-commerce",
+      "katalog/e-commerce",
+      "katalog e-commerce",
+      "catalog / e-commerce website",
       "catalog_digital",
       "catalog-digital",
       "katalog digital",
@@ -37,16 +54,50 @@ export const NEEDS = {
       "web/pdf",
       "catalog web",
       "catalog pdf",
+      "e-commerce website",
+      "e-commerce",
+      "ecommerce website",
+      "ecommerce",
+      "toko online",
+    ],
+  },
+  marketing_boost: {
+    key: "marketing_boost",
+    label: "Marketing boost",
+    aliases: [
+      "marketing boost",
+      "marketing_boost",
+      "marketing-boost",
+      "maps",
+      "google maps",
+      "optimasi maps",
+      "optimasi google my business",
+      "google my business",
+      "google business profile",
+      "gmb",
+      "optimasi seo",
+      "seo",
+      "konten organik improvement",
+      "konten organik",
+      "organic content",
+      "iklan",
+      "iklan ads",
+      "ads",
     ],
   },
   erp: {
     key: "erp",
-    label: "ERP / sistem operasional",
-    aliases: ["erp", "erp readiness", "sistem operasional", "backoffice", "back office"],
+    label: "ERP (B2B)",
+    aliases: ["erp (b2b)", "erp", "erp readiness", "sistem operasional", "backoffice", "back office"],
   },
 };
 
-export const DIGITAL_NEED_KEYS = ["company_profile", "social_media_design", "catalog_digital"];
+export const DIGITAL_NEED_KEYS = [
+  "company_profile",
+  "social_media_design",
+  "catalog_digital",
+  "marketing_boost",
+];
 
 export function isDigitalNeed(key) {
   return DIGITAL_NEED_KEYS.includes(key);
@@ -57,7 +108,7 @@ export function needLabel(key) {
 }
 
 /**
- * Parse a comma/semicolon-separated string or array of need phrases into canonical keys.
+ * Parse a comma/semicolon/slash-separated string or array of need phrases into canonical keys.
  * Throws on unknown phrases so typos do not silently produce an empty rubric.
  */
 export function parseNeeds(input) {

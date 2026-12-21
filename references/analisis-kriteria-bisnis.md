@@ -1,5 +1,7 @@
 # Analisis kriteria bisnis (kriteria prospek dan skor)
 
+> Catatan 21 Des 2026: katalog aktif adalah **5 layanan** — Company profile website, Social media & marketing design, Katalog / e-commerce website, Marketing boost, ERP (B2B) — dengan **matrix 3 segmen** di `references/analisis-layanan.md`. Rubrik skor aktif ada di `references/scoring.md`; beberapa skor 10 poin dan kolom Jenis di bawah adalah warisan `leads.mjs`/paket lama, bukan rubrik scoring skill ini.
+
 Fungsi file ini: mendefinisikan bisnis seperti apa yang layak dihubungi, bagaimana memberi skornya, dan apa yang harus dibuang.
 
 ## Filter keras (otomatis, dikerjakan leads.mjs)

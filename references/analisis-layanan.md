@@ -1,101 +1,61 @@
-Harga di file ini sama dengan tab Layanan di spreadsheet Hoper - Leads (v2). Harga final ditetapkan setelah brief.
-
 # Analisis layanan Hoper
 
-Fungsi file ini: memberi AI gambaran apa yang benar-benar bisa Hoper jual, kepada siapa, dan sinyal apa di Google Maps yang menunjukkan sebuah bisnis membutuhkannya. Industri dan kota baru dipilih setelah ini jelas.
+Sumber acuan: katalog layanan Hoper terbaru dan matrix layanan × segmen yang disetujui (21 Des 2026). Harga dan pembagian penanggung jawab mengikuti acuan internal; harga final ditetapkan setelah brief.
 
-## Hoper dalam satu paragraf
+## Lima layanan
 
-Menurut hoper.id, Hoper adalah studio B2B yang fokus pada digitalisasi bisnis. Janji utamanya kecepatan (pengerjaan 24 jam, draf pertama dalam hitungan jam). Industri yang disebut: grosir dan distribusi, bahan bangunan, manufaktur dan tekstil, fashion dan retail, F&B. Situs menyebut studio berbasis Jakarta Selatan dan 10+ klien; samakan dengan klaim yang dipakai di pesan outreach.
+| Key | Layanan | Penanggung jawab | Isi / cakupan | Harga acuan |
+|---|---|---|---|---|
+| `company_profile` | **Company profile website** | Gian | Website profil perusahaan: identitas, tentang, layanan, kontak, portofolio ringkas | Mengikuti paket website; harga final setelah brief |
+| `social_media_design` | **Social media & marketing design** | Gian | Desain konten media sosial dan materi marketing | Rp 2.000.000 per setup + Rp 200.000/bulan |
+| `catalog_digital` | **Katalog / e-commerce website** | Gian & Adrian | Katalog digital / toko online, halaman produk, alur belanja | Mengikuti paket website; harga final setelah brief |
+| `marketing_boost` | **Marketing boost** | Rafly | 1) Maps; 2) Optimasi Google My Business; 3) Optimasi SEO; 4) Konten organik improvement; 5) (opsional) Ads | Rp 2.000.000/bulan |
+| `erp` | **ERP (B2B)** | Adrian | POS, purchase management, store management, stock management, CRM, payroll | Rp 2.000.000/setup |
 
-## Positioning: empat layanan dan tiga segmen target
-
-Sumber: halaman Notion Positioning (diubah terakhir 15 Des 2026) dan tab Layanan di spreadsheet v2. Bagian ini menggantikan pembagian lama "dua jalur penawaran" (Jalur A Ekosistem, Jalur B Company profile). Jalur A dan B tidak dipakai lagi di skill ini; kolom Jalur di output diganti kolom Segmen.
-
-### Empat layanan
-
-| Layanan | Isi | Penanggung jawab | Harga awal | Satuan |
-| --- | --- | --- | --- | --- |
-| Marketing boost | Maps, optimasi Google My Business, optimasi SEO, perbaikan konten organik, iklan (opsional) | Rafly | Rp 2.000.000 | per bulan |
-| Social media design | Desain konten media sosial | Raafi | Rp 2.000.000 | per setup, ditambah Rp 200.000 per bulan |
-| Company profile / catalog website | Website profil perusahaan, katalog, atau toko online | Raafi dan Adrian | Rp 2.500.000 | per setup |
-| ERP | POS, purchase management, store management, stock management, CRM, payroll | Adrian | Rp 2.000.000 | per setup |
-
-### Alur penawaran
+### Urutan penawaran
 
 1. Marketing boost
-2. Social media design
-3. Company profile / catalog website, atau ERP
+2. Social media & marketing design
+3. Company profile website atau Katalog / e-commerce website
+4. ERP (B2B)
 
-Artinya urutan menaikkan klien: perbaiki keterlihatan di Maps dulu, lalu media sosial, baru website atau sistem.
+## Tiga segmen target
 
-### Tiga segmen target
+Segmen dinilai dari tiga hal: kualitas/keberadaan Maps, media sosial, dan website.
 
-Segmen ditentukan dari kondisi tiga hal: Maps, media sosial, website.
+| Segmen | Definisi operasional | Layanan yang cocok |
+|---|---|---|
+| **Bisnis Konvensional** | Tidak ada website sendiri, tidak ada link media sosial, dan ulasan Maps < 20 | Marketing boost; Social media & marketing design (V/X); layanan lain X |
+| **Bisnis On The Go/Mulai Berkembang** | Ada website sendiri atau link media sosial, atau ulasan Maps ≥ 20, tetapi belum memenuhi syarat Settle | Social media & marketing design; Company profile website dan Katalog / e-commerce website (V/X); Marketing boost X; ERP X |
+| **Bisnis Settle/Proper** | Ada website sendiri atau media sosial, ulasan ≥ 50, dan rating ≥ 4,0 | Company profile website dan Katalog / e-commerce website; ERP (V/X); Marketing boost dan Social media & marketing design X |
 
-| Segmen | Maps | Media sosial | Website | Layanan yang cocok ditawarkan |
-| --- | --- | --- | --- | --- |
-| Bisnis konvensional | Kurang | Tidak ada | Tidak ada | Marketing boost, Social media design |
-| Bisnis on the go / mulai berkembang | Oke atau bisa diperbaiki | Kurang | Kurang atau tidak ada | Social media design, Company profile / catalog website |
-| Bisnis settle / proper | Oke | Oke | Kurang atau oke | Company profile / catalog website, ERP |
+Threshold mengikuti acuan awal **[ASUMSI]** (belum diuji statistik): `ULASAN_MAPS_OKE=20`, `ULASAN_SETTLE=50`, `RATING_SETTLE=4.0`. Jika data review/rating tidak diketahui (mis. OSM), segmen ditulis `unknown` dan matrix tidak dipaksakan.
 
-### Matriks layanan per segmen
+## Matrix layanan yang boleh ditawarkan
 
-V = cocok. X = tidak cocok. V / X = cocok pada sebagian kasus (belum ada aturan tertulis kapan; [ASUMSI] tergantung kondisi tiap bisnis, tandai untuk ditinjau manual).
+`V` = cocok. `V / X` = cocok pada sebagian kasus, perlu tinjau manual. `X` = tidak cocok.
 
-| Segmen | Marketing boost | Social media design | Company profile / catalog website | ERP |
-| --- | --- | --- | --- | --- |
-| Bisnis konvensional | V | V / X | X | X |
-| Bisnis on the go / mulai berkembang | X | V | V / X | X |
-| Bisnis settle / proper | X | X | V | V / X |
+| Segmen | Marketing boost | Social media & marketing design | Company profile website | Katalog / e-commerce website | ERP |
+|---|---|---|---|---|---|
+| Bisnis Konvensional | V | V / X | X | X | X |
+| Bisnis On The Go/Mulai Berkembang | X | V | V / X | V / X | X |
+| Bisnis Settle/Proper | X | X | V | V | V / X |
 
-Cara pakai di skill: setiap lead dinilai masuk segmen mana, lalu layanan yang ditawarkan diambil dari baris segmennya. Bisnis konvensional bukan sasaran penawaran website.
+Aturan pemakaian di skill:
+- `segment` dihitung dari review count, rating, website sendiri, dan social profiles.
+- `services_fit` menyimpan nilai matrix per layanan untuk segmen itu.
+- `offered_services` berisi layanan dengan nilai `V` atau `V / X`.
+- `recommended_services` hanya memuat kebutuhan yang dipilih user dan tidak bernilai `X`; kebutuhan `X` tetap tercatat di evidence.
+- Business yang sudah punya website sendiri hanya masuk jika `--dengan-website` (default-nya disaring keluar untuk penawaran yang menyasar gap website).
 
-Yang bisa dan tidak bisa dibaca dari Places API untuk menentukan segmen:
+## Sinyal lead per layanan
 
-  - Maps: jumlah ulasan, rating, kelengkapan profil (telepon, alamat, jam buka) bisa dibaca langsung.
-  - Website: kolom website kosong, berisi tautan media sosial atau marketplace, atau berisi situs sendiri.
-  - Media sosial: tidak ada field khusus. Hanya terlihat kalau tautan Instagram atau Facebook ditaruh di kolom website. Selebihnya dicek manual. [ASUMSI] belum diuji.
+| Layanan | Sinyal di data publik | Sinyal pelemah |
+|---|---|---|
+| Company profile website | Bisnis mapan/PT/CV/fabrik, butuh kepercayaan B2B, website kosong atau minim halaman profil | Sudah punya website lengkap dan terawat |
+| Social media & marketing design | Produk/proyek visual (fashion, furniture, kontraktor, makanan), konten belum rapi, akun sosial belum dikelola rutin | Konten sudah rapi, tim internal aktif |
+| Katalog / e-commerce website | Banyak SKU/varian, grosir/distributor, link marketplace/Instagram, order lewat WA | SKU sedikit, tidak ada niat belanja online |
+| Marketing boost | Profil Maps minim, kategori/jam buka belum lengkap, belum punya situs, bisnis mengandalkan pencarian lokal | Profil Maps sudah lengkap dan sudah punya agensi |
+| ERP (B2B) | Banyak SKU, stok bergerak harian, beberapa karyawan/kasir, order multipelanggan | Usaha sangat kecil dengan stok sedikit |
 
-Aturan segmen yang dipakai leads.mjs (kolom Segmen di output), semuanya dihitung dari data Places API dan [ASUMSI] sampai diuji. "Situs sendiri" berarti kolom website berisi situs selain media sosial dan marketplace.
-
-| Segmen | Aturan di leads.mjs |
-| --- | --- |
-| Konvensional | Tidak ada tautan media sosial, tidak ada situs sendiri, dan ulasan kurang dari 20 |
-| On the go | Ada tautan media sosial atau situs sendiri, atau ulasan 20 atau lebih, tetapi belum memenuhi syarat Settle |
-| Settle | Ada tautan media sosial atau situs sendiri, ulasan 50 atau lebih, dan rating 4,0 atau lebih |
-
-Segmen dari leads.mjs bersifat sementara karena media sosial yang tidak tercantum di Maps tidak terbaca. Setelah pengayaan web search (analisis-kriteria-bisnis.md), aturan yang sama dihitung ulang dengan tautan media sosial yang ditemukan dan berkeyakinan "pasti" dianggap ada.
-
-Bisnis yang sudah punya situs sendiri hanya masuk hasil jika leads.mjs dijalankan dengan --dengan-website. Opsi ini dipakai untuk penawaran ERP dan segmen Settle; bawaannya mati supaya hasil pencarian tetap sama seperti sebelumnya. Keputusan dipilih di Gerbang 3.
-
-## Paket website
-
-Paket untuk layanan Company profile / catalog website.
-
-| Kode | Paket | Harga awal | Halaman | Kapasitas | Cocok untuk |
-| --- | --- | --- | --- | --- | --- |
-| P1 | Profil Ringkas | Rp 2.500.000 | 1 halaman | Tanpa katalog | Jasa dan usaha yang perlu profil online |
-| P2 | Katalog Ringkas | Rp 2.500.000 | 1 halaman | Hingga 10 produk | Toko, grosir, pemasok dengan pilihan terbatas |
-| P3 | Katalog Lengkap | Rp 3.000.000 | Beranda, katalog, detail | Hingga 30 produk | Distributor dan toko dengan banyak SKU |
-| P4 | Profil Bisnis + Katalog/Portofolio | Rp 3.500.000 | Hingga 4 halaman | Hingga 30 produk dan 20 proyek | Produsen, kontraktor, fabrikasi, eksportir |
-
-Janji yang selalu ikut di penawaran: domain tahun pertama (sampai Rp250.000), perawatan gratis 6 bulan, contoh tampilan gratis dengan nama bisnis klien setelah klien membalas, contoh situs di sites.hoper.id. Bonus klien pertama berlaku per penawaran, jangan dijadikan janji umum.
-
-## Sinyal lead per layanan (inti file ini)
-
-Tabel ini yang dipakai AI untuk menilai apakah sebuah bisnis di Maps cocok dengan layanan.
-
-| Layanan | Sinyal yang mendukung di Google Maps | Sinyal yang melemahkan |
-| --- | --- | --- |
-| P1 Profil Ringkas | Jasa tanpa produk fisik (logistik, jasa teknik), ada nomor telepon, tidak ada website | Sudah punya website sendiri |
-| P2 atau P3 Katalog | Kategori toko, grosir, distributor, pemasok. Banyak ulasan. Link marketplace atau Instagram di kolom website | Produk sedikit sekali dan tidak pernah ditanyakan |
-| P4 Profil + portofolio | Kategori produsen, kontraktor, fabrikasi. Ada foto proyek atau produksi di Maps | Tidak ada bukti hasil kerja sama sekali |
-| Marketing boost (Maps) | Profil Maps minim foto, jam buka kosong, kategori kurang, belum diklaim | Profil sudah lengkap |
-| ERP (harga dan stok) | Banyak SKU, distributor atau grosir, toko besar | Usaha kecil dengan stok sedikit |
-
-Catatan: sinyal "ada foto proyek" dan "sudah jualan online" saat ini dicek manual. Places API tidak memberikannya langsung. [ASUMSI] bisa diperkirakan dari jumlah foto atau tautan di kolom website; belum diuji.
-
-## Di luar fase awal
-
-Branding dan desain cetak tidak ditawarkan dan lead-nya tidak dicari di fase awal. Skill hanya mencari lead untuk empat layanan di atas.
+Catatan batas data: sinyal foto/proyek dan aktivitas media sosial belum selalu tersedia dari API publik; gunakan `unknown` atau tinjau manual, jangan mengarang.

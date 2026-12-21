@@ -13,6 +13,7 @@ import { buildProfileConfig, industryProfile } from "../scripts/lib/profile.mjs"
 import { parseArgs } from "../scripts/lib/config.mjs";
 import { dedupeLeads, mergeUniqueLeads, filterByMinReviews, filterByArea, filterByWebsite } from "../scripts/lib/dedupe.mjs";
 import { normalizeMapsUrl, canonicalMapsUrl } from "../scripts/lib/maps.mjs";
+import { classifySegment, SERVICE_KEYS } from "../scripts/lib/segments.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const html = fs.readFileSync(path.join(root, "fixtures/website.html"), "utf8");
@@ -381,4 +382,137 @@ test("normalizes Google Maps URLs to canonical name+address search and preserves
   assert.equal(normalized.maps_url_kind, "search-by-name-address");
   assert.equal(normalized.maps_url_original, lead.maps_url);
   assert.equal(canonicalMapsUrl({ name: "Toko A", city: "Kota Malang" }), "https://www.google.com/maps/search/?api=1&query=Toko%20A%2C%20Kota%20Malang");
+});
+
+test("parses all five service needs with new labels and marketing boost aliases", () => {
+  assert.deepEqual(
+    parseNeeds("company profile website/katalog e-commerce/marketing boost/social media & marketing design/erp"),
+    ["company_profile", "catalog_digital", "marketing_boost", "social_media_design", "erp"]
+  );
+  assert.deepEqual(parseNeeds("maps/gmb/seo"), ["marketing_boost"]);
+  assert.deepEqual(parseNeeds("erp (b2b)"), ["erp"]);
+});
+
+test("classifies segments and applies the exact matrix V / V-X / X", () => {
+  const konvensional = classifySegment(
+    { review_count: 10, rating: 4.2, website: null },
+    { website_kind: "none", social_profiles: [] },
+    { social: 0 }
+  );
+  assert.equal(konvensional.label, "Bisnis Konvensional");
+  assert.deepEqual(konvensional.fit, {
+    marketing_boost: "V",
+    social_media_design: "V / X",
+    company_profile: "X",
+    catalog_digital: "X",
+    erp: "X"
+  });
+  assert.deepEqual(konvensional.offered_services, ["marketing_boost", "social_media_design"]);
+
+  const onGo = classifySegment(
+    { review_count: 25, rating: 4.1, website: null },
+    { website_kind: "none", social_profiles: [] },
+    { social: 0 }
+  );
+  assert.equal(onGo.label, "Bisnis On The Go/Mulai Berkembang");
+  assert.deepEqual(onGo.fit, {
+    marketing_boost: "X",
+    social_media_design: "V",
+    company_profile: "V / X",
+    catalog_digital: "V / X",
+    erp: "X"
+  });
+
+  const settle = classifySegment(
+    { review_count: 60, rating: 4.5, website: "https://contoh.id" },
+    { website_kind: "website", social_profiles: ["https://instagram.com/contoh"] },
+    { social: 1 }
+  );
+  assert.equal(settle.label, "Bisnis Settle/Proper");
+  assert.deepEqual(settle.fit, {
+    marketing_boost: "X",
+    social_media_design: "X",
+    company_profile: "V",
+    catalog_digital: "V",
+    erp: "V / X"
+  });
+
+  const unknown = classifySegment(
+    { review_count: null, rating: null, website: null },
+    { website_kind: "none", social_profiles: [] },
+    { social: 0 }
+  );
+  assert.equal(unknown.label, "unknown");
+  assert.equal(unknown.fit, null);
+});
+
+test("service scoring filters matrix X needs and emits segment + offered services", () => {
+  const cfg = buildProfileConfig({
+    industry: "industri tekstil",
+    regionName: "Kota Tasikmalaya",
+    needs: "marketing boost/social media & marketing design/company profile website/katalog e-commerce/erp"
+  });
+  const konvensional = scoreLead({
+    name: "Konveksi Contoh",
+    category: "Konveksi",
+    primary_type: "Konveksi",
+    types: ["Konveksi"],
+    address: "Jl. Contoh, Kota Tasikmalaya",
+    notes: "buka Senin-Sabtu",
+    phone_e164: "+6281234567890",
+    is_mobile: true,
+    review_count: 10,
+    rating: 4.2,
+    website: null,
+    opening_hours: ["Senin 08.00-17.00"],
+    business_status: "OPERATIONAL",
+    channels: { website: false, marketplace: 0, social: 0, whatsapp_link: true },
+    enrichment: {
+      fetched: false,
+      website_kind: "none",
+      product_count_estimate: 0,
+      social_profiles: [],
+      has_about_page: false,
+      has_catalog_page: false
+    }
+  }, cfg);
+  assert.equal(konvensional.segment, "Bisnis Konvensional");
+  assert.deepEqual(konvensional.services_fit.marketing_boost, "V");
+  assert.deepEqual(konvensional.services_fit.company_profile, "X");
+  assert.equal(konvensional.service_scores.company_profile.fit, "X");
+  assert.ok(konvensional.recommended_services.every((s) => s.fit !== "X"));
+  assert.deepEqual(konvensional.recommended_services.map((s) => s.key).sort(), ["marketing_boost", "social_media_design"]);
+  assert.equal(konvensional.primary_service, "marketing_boost");
+
+  const settle = scoreLead({
+    name: "PT Tekstil Contoh",
+    category: "Pabrik tekstil",
+    primary_type: "Pabrik tekstil",
+    types: ["Pabrik tekstil"],
+    address: "Jl. Contoh, Kota Tasikmalaya",
+    phone_e164: "+6281234567890",
+    is_mobile: true,
+    review_count: 60,
+    rating: 4.5,
+    website: "https://contoh.id",
+    opening_hours: ["Senin 08.00-17.00"],
+    business_status: "OPERATIONAL",
+    channels: { website: true, marketplace: 0, social: 1, whatsapp_link: true },
+    enrichment: {
+      fetched: true,
+      website_kind: "website",
+      product_count_estimate: 0,
+      social_profiles: ["https://instagram.com/contoh"],
+      has_about_page: true,
+      has_catalog_page: false,
+      has_cart: false,
+      has_checkout: false
+    }
+  }, cfg);
+  assert.equal(settle.segment, "Bisnis Settle/Proper");
+  assert.deepEqual(settle.services_fit.marketing_boost, "X");
+  assert.ok(settle.recommended_services.every((s) => s.key !== "marketing_boost" && s.key !== "social_media_design"));
+  assert.ok(settle.recommended_services.some((s) => s.key === "company_profile"));
+  assert.ok(settle.offered_services.includes("erp"));
+  assert.deepEqual(SERVICE_KEYS, ["marketing_boost", "social_media_design", "company_profile", "catalog_digital", "erp"]);
 });

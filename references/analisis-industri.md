@@ -2,12 +2,12 @@
 
 File ini adalah pengetahuan untuk agen yang memakai skill, bukan daftar jawaban. Agen tidak menyalin industri dari sini. Agen memakainya sebagai kerangka untuk mencari informasi baru di internet pada setiap kali skill dijalankan, lalu menyajikan kandidat industri yang segar dan berbukti untuk diputuskan user di Gerbang 1.
 
-Asal: disusun dari nol pada 21 Des 2026 dari empat layanan dan tiga segmen di analisis-layanan.md. Tidak memakai data sheet lama, kata kunci lama, atau hasil outreach sebelumnya. Isi di sini penalaran bertanda [ASUMSI] yang harus diuji agen dengan bukti, bukan fakta.
+Asal: disusun dari nol pada 21 Des 2026 dari lima layanan dan tiga segmen di analisis-layanan.md. Tidak memakai data sheet lama, kata kunci lama, atau hasil outreach sebelumnya. Isi di sini penalaran bertanda [ASUMSI] yang harus diuji agen dengan bukti, bukan fakta.
 
 ## Alur agen di Tahap 1
 
 1.  Baca SKILL.md, lalu file ini.
-2.  Baca analisis-layanan.md: empat layanan, harga, segmen, dan matriks layanan per segmen.
+2.  Baca analisis-layanan.md: lima layanan, harga, segmen, dan matriks layanan per segmen.
 3.  Tentukan layanan dan segmen sasaran dari permintaan user. Kalau tidak disebut, tanyakan satu kali.
 4.  Boleh melihat sheet Hoper - Leads (v2) sebagai konteks (industri dan kota apa yang sudah pernah dipindai). Itu tidak membatasi usulan: industri atau kota yang sama boleh diusulkan lagi. Yang dijaga hanya bisnis di output akhir (lihat anti-redundansi.md).
 5.  Cari informasi di internet memakai kerangka di file ini (bagian Cara meneliti).
@@ -20,12 +20,13 @@ Harga layanan Hoper berada di kisaran Rp 2.000.000 sampai Rp 3.500.000. Industri
 
 Profil pembeli tiap layanan:
 
-  - Marketing boost: pelanggan bisnis itu mencari lewat Google atau Maps, bisnisnya punya lokasi atau area layanan jelas, dan laba per pelanggan cukup besar. Ukuran kasarnya: jumlah pelanggan baru per bulan yang harus datang agar biaya kembali = Rp 2.000.000 dibagi laba per pelanggan.
-  - Social media design: produk atau hasil kerjanya enak difoto dan perlu tampil rutin, tetapi kontennya belum rapi.
-  - Company profile / catalog website: bisnis dinilai dari bukti (portofolio proyek, katalog produk, kapasitas). Biasanya B2B, banyak produk, atau banyak proyek.
-  - ERP: banyak jenis barang dan transaksi harian, stok harus dilacak, ada beberapa karyawan atau kasir.
+  - Marketing boost: pelanggan bisnis itu mencari lewat Google atau Maps, bisnisnya punya lokasi atau area layanan jelas, dan laba per pelanggan cukup besar. Cakupan: Maps, optimasi Google My Business, optimasi SEO, konten organik improvement, opsional Ads.
+  - Social media & marketing design: produk atau hasil kerjanya enak difoto dan perlu tampil rutin, tetapi kontennya belum rapi.
+  - Company profile website: bisnis dinilai dari bukti (portofolio, kapasitas, identitas perusahaan), biasanya B2B atau pemilik usaha yang butuh kepercayaan.
+  - Katalog / e-commerce website: banyak produk atau varian; pembeli butuh katalog dan alur pemesanan online.
+  - ERP (B2B): banyak jenis barang dan transaksi harian, stok harus dilacak, ada beberapa karyawan atau kasir.
 
-Industri yang cocok dengan dua layanan sekaligus lebih kuat, karena alur penawaran (Marketing boost, lalu Social media design, lalu website atau ERP) memberi jalan menaikkan klien.
+Industri yang cocok dengan dua layanan sekaligus lebih kuat, karena alur penawaran (Marketing boost, lalu Social media & marketing design, lalu company profile/katalog website atau ERP) memberi jalan menaikkan klien.
 
 ## Pertanyaan yang harus dijawab agen untuk tiap kandidat
 
